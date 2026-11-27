@@ -140,7 +140,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "orange";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "X07JbZG89hHmWazHtF5GimZB3Vso2dIYoruGKSjGqoe+OK6CB3UtK3uKtWM8U/noZK8oDg+qz77xy0zQPEOQtISMl9dH517JAcgMLHThyBYR8ywcsICfIifotfbuIa4eFgSQ0DoURDvg4Ko9xsaEs094l/JQeQanx62Fl5KwwDM7TfUuHzhE2agskpkMcGudAP0QL+3MY0xfLFR/eumxxgI+7X9B0vSK";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "8orV2eRLU0AEYIvqE+/au1Hhse4D49INVPwkTsNyoTZl9JXYyb6y4K6Eeugg5yBXWNNgqSsoInw5d+27xovRBECbpXyvRaKT3/tO6cBKxYy5ezxI0xSfFwfztiOsYfZrdfJqB1n4n+KrNFIPQOa+Yp58ZJuOafUOKP+VSRX4K+gHcq8QMN+9tTnNuGRk4DZkj8R/OJGVP8M88e5BDZYQj/SJCxCTEpP5";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -346,7 +346,7 @@ function stepAnnounce(){
         <b>#${n}</b>
         <input id="nick-${r}-${n}" data-rteam="${r}" data-rnum="${n}" maxlength="14" autocomplete="off" placeholder="nickname" aria-label="${t.name} #${n} nickname" value="${esc(nick(r, n))}">
         <select id="said-${r}-${n}" data-steam="${r}" data-snum="${n}" aria-label="${t.name} #${n} said to hold"><option value="">holds&hellip; (not said)</option>${t.deck.map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>holds ${t.kind === 'person' ? '' : 'the '}${esc(nm(k))}</option>`).join('')}</select>
-        <select id="guess-${r}-${n}" data-gteam="${r}" data-gnum="${n}" aria-label="${t.name} #${n}: our guess"><option value="">Our guess</option><option value="t" ${g === 't' ? 'selected' : ''}>True</option><option value="l" ${g === 'l' ? 'selected' : ''}>Lie</option></select>
+        <select id="guess-${r}-${n}" data-gteam="${r}" data-gnum="${n}" aria-label="${t.name} #${n}: our guess"><option value="">Guess?</option><option value="t" ${g === 't' ? 'selected' : ''}>True</option><option value="l" ${g === 'l' ? 'selected' : ''}>Lie</option></select>
         <span class="tag ${truth === null ? '' : truth ? 't' : 'l'}">${truth === null ? '' : (truth ? 'True' : 'Lie') + (g ? ((g === 't') === truth ? ' &#10003;' : ' &#10007;') : '')}</span></div>`; }).join('')}</div>`; }).join('');
       return html + `<p class="msg">${checked ? `Guesses checked so far: ${right} right out of ${checked}.` : 'No guesses checked yet. Clues will check them.'}</p>`; })()}
     <div class="row"><button class="primary" data-announced="1">Done</button></div>

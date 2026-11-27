@@ -140,7 +140,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "host";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "EJqUeGoLAfw7HXlAlSrEvMctPBM9Rb/X4jdX3GGOSAjNkHz33dRiDLNTy68Nqt7FlxMIHID0yfLhbnHkdTxaURS8zngmWilzkfPUlu3OPjGCZOCmhBnnxrNA8A+SzW3dG6Ny01Z+PJMh9CzIuWrWVncoe+ZXrgb/lSBcmdY79WUPEmr+U6JIqpTNgDVEwXSVcqQF27K8eE0qinF+C//S2aKV46jWjhXxPUAhY6P6SZbcUKy4kyJZ3ZwsKaEEg6QrdRsKaKkknguhQocMgzCZ9cRIwLC8KZoVu4IhLoaWdDm94R+yBbKkQhTLX+yt+7/jN7cGA6SM8wE68tkP9ajoCczB8C12V+QOaIXgPZjqaEqR+9esTtKJ1ut44GfsVeNMwa8sUuXAbzBZK05NbRvKgefXIg==";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "r52aPzANMI/yB+kVumqNSdJTq19/b6aFbq093O9I4sspnpo9Ygm3X0dEtxIgWRXhkCCuOhmyGYIOc9IRvShxr5wodpXqgfANaukYuvHuxLVekBtzQfqNIjAY9L9z7FwuKJepsbJrGUsxz2JqLV+us9w1fSCeWAjxRWaDoPbUbG0x+0UoPriphuZpI+lRs28s3D34xX7tW4way4dHgyWSQwG/kUL5Lkk9b+J2yH4wQOhXdghubB1rj9lsNmMuHGHh4wb5ZBUc8z563ssmqMbsaUgvpHr5bIZSpU1cNZjOpVm8lR0zVUXFS+E7lqHSzBtEANpvj2qqiiXlJfU/5uagcBfTI4P8IIPQOtthBpVxl7bJiMj8YFc4G4ZnJZT243WzezTsaQ91WrAT1dAi+DGvMeoEOg==";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -346,7 +346,7 @@ function stepAnnounce(){
         <b>#${n}</b>
         <input id="nick-${r}-${n}" data-rteam="${r}" data-rnum="${n}" maxlength="14" autocomplete="off" placeholder="nickname" aria-label="${t.name} #${n} nickname" value="${esc(nick(r, n))}">
         <select id="said-${r}-${n}" data-steam="${r}" data-snum="${n}" aria-label="${t.name} #${n} said to hold"><option value="">holds&hellip; (not said)</option>${t.deck.map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>holds ${t.kind === 'person' ? '' : 'the '}${esc(nm(k))}</option>`).join('')}</select>
-        <select id="guess-${r}-${n}" data-gteam="${r}" data-gnum="${n}" aria-label="${t.name} #${n}: our guess"><option value="">Our guess</option><option value="t" ${g === 't' ? 'selected' : ''}>True</option><option value="l" ${g === 'l' ? 'selected' : ''}>Lie</option></select>
+        <select id="guess-${r}-${n}" data-gteam="${r}" data-gnum="${n}" aria-label="${t.name} #${n}: our guess"><option value="">Guess?</option><option value="t" ${g === 't' ? 'selected' : ''}>True</option><option value="l" ${g === 'l' ? 'selected' : ''}>Lie</option></select>
         <span class="tag ${truth === null ? '' : truth ? 't' : 'l'}">${truth === null ? '' : (truth ? 'True' : 'Lie') + (g ? ((g === 't') === truth ? ' &#10003;' : ' &#10007;') : '')}</span></div>`; }).join('')}</div>`; }).join('');
       return html + `<p class="msg">${checked ? `Guesses checked so far: ${right} right out of ${checked}.` : 'No guesses checked yet. Clues will check them.'}</p>`; })()}
     <div class="row"><button class="primary" data-announced="1">Done</button></div>
