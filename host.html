@@ -145,7 +145,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "host";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "awEFIuOo8J0nJ6KNu40RSG4qbmDvsqhTf6EnLYkR6VCQiXU+GpB7x43sBU69IB9SWjS8OPstYHqOrueYLak4fY32t6xot6QgAM1ecEb7Ubs/8mFkP945g/JDDuIEg1mI9VTFOM5iblybX4FcJl7eLu4fvMkTodfiViTGG0yA1p4krH2P6bRH+gD8g279nSc0QL0lMSWqKwz45XP8X5L78wFY5QFyRRdSrDsHzVJO6Jm2+dN1WCMMvrDP4af7sGzqiym/1OvqlpCBUItMPgpZA8rQn46UYEcgUG5+Gtd2L76r8QQT2QeXqQd5KtS7TcomSYvdgHMCy3CVX1494Utg/uLbvdfBVa7hYP4zftrvAoGMWfNz2F8lJVvn7qNNi3FfIlfjMLlqj/KyeG/6IOGbqh9eAktWmKgfcl0x3AV4BPHVwGrrb2uC5FrXwc9c1X+qF6OKyftKTkRxwtpWiD4ZTzr9Urjr417pfTaRcd/MA76c0eg3W3j4XaTj6UI7HPqAhjQhqxudkyI+n8bcNC9yCOTFXFszgj+Q8DeCKbJG6tUrR2Qo2N5NuK88hzjimmfFlgU1S10eLVdpxRgCdIErbKz20/Fhq1OvrMl9sitYD8g06iZOdYOxYu7XeY0p/JKrbBoLUEkjNEfzaGMenB+qZRU/6+Gh0wS0nTefuRwIfRRBHlN56Gh5aCQYZOzHNgE=";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "9jmmjxj7Y/GYZ1gYfhycRm6V/JT/JtNXnzCbURy6RkX1jrdwhLlpD99PdBn6mwcRWZWtD0yp12nOF121eklZNpkL8TFwOxY9TTBNAyGCAONWVMLMGuUGXVkXPCjiQ7IInRNUlNGrQ2Z5SjibwRuErjDkdt7hKRMIGkbgALSB9rDYstVMC8B5bq6RVkaaZjdxgTBYrNvZIeAukNBNoFOBh894y6bxfv4vrHjEVgPGSTYdmDpS/NbMYDTN1bBxY/TeKNna9RHTzQkjNv2m+gAvXW3T+4eRjoCY6267XSMz/7HTXdBllLFkpmsxxT+B2hoMEBuOQ0Ocx9CDXtgUXSfZoBEOn0s3bZk8Z1M7Jwt2OSdxVFbFRHlOVxduyGMS3kr8O8AvdU8ytk+xGBi2Y9xoJ0fCKdrp/ubbmN1KQAJq9DRuh2f6KnGb5Xr1GuR20yJ31o+hwbsua1cXhZPtwcAm8MBP2Ff11lDixatDa5PTcJutxpX2ysda5AmZn1cZHSBONPaEINCsAIk2rt7TsGE6Cb0Ik+mb9qM1HlBX29trmVZBDJxTqiKTyQJoiBO2XHA62aNTs5e2VMthI+4/UAaGHT+UTRh+QfQ5kPRZWn0k0LGTIYE4XibQgSYdGtdtJExORs+zr8A5Y6k2shStPv9IjtmO5NjxWDSmcjt+wmb2PMGWS+wcJ7j2BB2MZoJ5baM=";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, CODES = {}, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -159,7 +159,7 @@ const NAMES = {
   P1:'Lady Lavender', P2:'Captain Cobalt', P3:'Madame Marigold', P4:'Professor Pistachio', P5:'Baroness Blush',
   T1:'Candlestick', T2:'Golden Key', T3:'Magnifying Glass', T4:'Pocket Watch', T5:'Music Box', T6:'Teacup',
 };
-const STEPS = [null,'Get your card','Team meeting','Truths and lies','Scavenger hunt','States & Capitals','Tetris','Toy Story','Train of Thought','Birthday story'];
+const STEPS = [null,'Get your card','Team meeting','Truths and lies','Scavenger hunt','States & Capitals','Hoo-la-hoop','Toy Story','Train of Thought','Birthday story'];
 /* ================================================================== */
 
 /* ---------- card pictures ---------- */
