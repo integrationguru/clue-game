@@ -145,7 +145,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "orange";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = ["WMHltEuy6FIg02KzuidlOswO19moCmNINQg8lbJrCbLPNoixHLdpypFx9alGs52rBqTUXw9s8xteyYK/2X2RtB9yCixsor2birwSKz5sk0oCblOVWtq9tUol7xEKmdB2HZnCIxL/S/RAr2LUM9+k3WGghngbYAojshky+K1V0UptpWsveobvr9fteKBHob6VgeWrndVsdtt30P1SiW5+QFTSmd74kIXeR5T9d65Ltj7SEu+7fu/75CmQe5QvkbBx3NXXGw7IRzWUDz56n8vbD0vT83iqbGUpcJB3VLsWWm7OYX6/K2SG/Ti+A8qMLIrvzKOJMw==","jelg1we+mhMw59Zu96DBM5iyZmXRM6oZwM0UnpK0XUMy+aJOWztw151R504cuCTru/vi1Pp6RbscWJJnXC/I8LOBTFb3DWwIrUrMeGvXbu5xyYZ27hNzJ9rrcjfOHrnlxJLgEONVsuyYck6Bjl9cD60w8e2Vm7Q+hIlQVGMOERP78k6nIsHV0aMVE8ZeoaC/RqkPsDWq73wuKSH66TB+iLxBwNh/zSE5TC/GVRllaqXgJj31OPH13lF0L+GDWCJdkYHmgRTkeEgBPLqNpw6dFfiQ0VO1hh4/Qe8XVSAxcCPYqofo3tJLL9isn5C0K1j33EoI2Q==","3lDNPZJuHL4iYYe+/qpBj/dnzSZrYNv7AcTIxt841TJk5k/C2HQWqY4TZxkrs5wviQAScGsGbPKuaQ47aHdMcGl44MZLOj1a+MQWe0LSJz4LJM4Zl0EW38QqUf9BNCqYWlYbIBzDMUOIPfMnHeGK0loDhJPT/QOoCligq1g9Uxx3DLuFksP8rPmSdhrb0Ccz7N+m3VUikgwgNWbmqL6PNZQgAU2fdeLwBijvIqLnV8agQOysO+ZXjHLnI6/TbdaqnOFx4i6HP4yR3DrRnTo6M9ch/oMugIO4nNMSWE8hTveLEKX1Hn2DNQviE+5apVZo2d6z5w=="];       // encrypted secrets. A team page holds one locked box per game size (16, 15 or 14 players); the passcode entered decides which one opens
+const LOCK = ["YqadajWlP0RARKoSn99Oso/eouRy1LwxM3boTcYPLiK6opo8RO4+wYhqZKGxxVLib2DAu4KQze21C1vbn6JrB+G00BVwIkxjWj5k72v5JImsXx83VQDYKMauNf2I1s7UiAGqfZxqCHxUTtacPO63IoSN1aqZ2tPp8bXo8FtVkBcip/yibmEWgWXLv3uUuCSTAewF7iXgF45X2L0EcUsaTZEQN6ze9Rd7ioN+h/xpJ/Sbfnl2Yerp1OWb9c74sqBOZGy/hGNzY8yJh1VTptvFEW6LR5j6Rcewb5ue5PgFyakcDeg3zRKblVD6u/401wdeOXOR+g==","ymynzgIAcSItjGBN8nipke5pTmry7W1+HCnk/ZTA5/xVXFee/yMAoncL48kbfZE4WgJI0ES7HIaU5i+6KM7KAc0e2N2sZJSbaddlwKIbQ1M+dKHilDrwpyyU99nD0iD0CsH3rsZtyP6ne4HGu2ZncifiTWT4tXKij53qjQR3C/Mn9VVRVOgUU5tdQN5XK7E2Fz+/sfRBCH/z/NN63Akc+bH4A5LGIXiGXQ1EIyz82csHkALV8vctRJHXjsWcz6NuCC8I/j3uTsOLpbab3x+KaF7dXX827EoQNtk3jA3IgmUtn9FErIf9VzZONnsJDHqxnBsX6g=="];       // encrypted secrets. A team page holds one locked box per game size (16, 15 or 14 players); the passcode entered decides which one opens
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, CODES = {}, NAME = '', PLAYERS = 16, SIZES = null, VARIANTS = null;   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -418,10 +418,10 @@ function hostPage(){
   const tm = id => `<td style="color:${TEAMS[id].color}"><b>${TEAMS[id].name}</b></td>`;
   return `
   <div class="head"><h1>${bash()}</h1><span class="ribbon">Host desk</span></div>
-  <div class="panel"><h2>How many players?</h2>
+  ${(VARIANTS || []).length > 1 ? `<div class="panel"><h2>How many players?</h2>
     <p class="muted">Pick the game size. Each size has its own team passcodes and its own answers, so give every team the passcode shown for the size you choose.</p>
-    <div class="row">${(VARIANTS || []).map(v => `<button class="${v.players === PLAYERS ? 'primary' : ''}" data-players="${v.players}">${v.players} players<br><span style="font-weight:700;font-size:14px">${IDS.map(id => v.sizes[id]).join(' + ')}</span></button>`).join('')}</div>
-  </div>
+    <div class="row">${VARIANTS.map(v => `<button class="${v.players === PLAYERS ? 'primary' : ''}" data-players="${v.players}">${v.players} players<br><span style="font-weight:700;font-size:14px">${IDS.map(id => v.sizes[id]).join(' + ')}</span></button>`).join('')}</div>
+  </div>` : ''}
   <div class="panel"><h2>Answers for ${PLAYERS} players</h2><div class="scroll"><table>
     <tr><th>Team</th><th>Girls</th><th>Page</th><th>Team passcode</th><th>Mystery card</th><th>Held by</th></tr>
     ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${t.size}</td><td>${esc((CODES[id] || {}).page || '')}</td><td><b>${esc((CODES[id] || {}).code || '')}</b></td><td>${esc(nm(t.mystery))}</td><td>#${t.cards.indexOf(t.mystery) + 1}</td></tr>`; }).join('')}

@@ -145,7 +145,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "host";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "xKuo5ViWcGyBhyClI6wJt883tOe1uPmpAowd4hDhPxIo1qaYFLPsGxClyieYQb3Py7EKb5p0v09GYwgkX4auQuZFeaXNQmjMRxdAZpEP5dxAHskeB/aD8XjA5jRfSEXN6AFYXyXZuCGsdJ4j4MFmEmNn6u6PWu6ly2FMXqnVNARSuWLeK7KszmBDswPNmfHuiXlNCIE5s95WM8wJlflE9fTnNNohZEpSVcZMiry/pJRSIL7fjCK0VSDwDgderc/RItAw4wm+2u5Fscs/ieEcmCvotB2+NaL8f/MtWgD2oE6Q0vqt7JslTrUO4fMJCC5KecLAcNns3IMN/ZAx6P2werbnffPosm3WLSalgLmQepghM4fEOgwhFirU5a2Nw2+y3ad5KtkbDlPSzqUqT6ztK6C+kOSTJ5megCg00M2Nwwo6ziG3GmbbJ6K3ZuYhR4sFR9JllRKzCqn4kpd5DG9Y3j5va9vpz6HSpJXiSiGB9SSI8viXoT+eWsMhbMxNpJjkJz8dbyWeQRApl91bMbh9TD02m9JV0z4ZH8lIfsnwJXM/YhiB6g26/cWfWhceeLWSK41Lr5F5JfCU1kpq6DxHqZvbomrG4LmA30AJo9SdjizJH3bz5YLJcLEmn/p9UqkyzjOe9NYvfyewGaRcP5L+Lv4igDZOOjRoiaxq2malUWjXc5kuM4mrMamojCC1Iaou+MR13KeXtG1uMC7Xu/V5/iglcl/oPRCUzfl1fciMlCu1XDKSr/XgZ+mxC5tATDzyLcdDe7YeiOJ8gK/bOpMVleZJHV4RI0TBtsQdOrXv4md5keu46zfcYX1s8bkHJh8nvX9PZaZ4ZnQTl9OMgcv/IEqu6TEBN7cco8inhtLIOsxmSNgMqsxIiDB6eyo2KrKmpqQYloWaf0CcsyHl3+Re0lX3SxIKJkITth4Ivup3pT2sWNgfzWpnMWUtwNQtiifURX6wVpp5lfb/+u/f4bgqI97rCXUbiHOCH6BDhA0DVhbzoilQkFtPLnFuPbIUuNm3LVDLUwN45QEI8jQwyu+NPCO/iL9u4pIVFp2pfzqzAiW58cRl5K5wVGJLUX0isYj++vXOPBO4LwALPk9RQl8GIyf/i5enp2lZHjD5qFtplDZG+CIItgatK9yO6kDKVlIizzaqRshar7K7gkVkvf0tVmL/gDuq/fnkCim0pgVd3FtORMGE3ADYT8Bf8TStjVPatp6KeYlNKbt7kiv4YpSMCgXL8S+Ph9nupTIWsKicFB3ELGbP6YaXyG6oJ469glOACNp9dH+IX2jSRwT/TevJ5ZwMoQ==";       // encrypted secrets. A team page holds one locked box per game size (16, 15 or 14 players); the passcode entered decides which one opens
+const LOCK = "bsSAIxzrCYYOn6po55pBK3321pFyqgQYgzym51uAXd/xXFznziTOBu0s4yNBinf/RVZT04L67/TLfiMVkoTfa/fylpF7F2IBFKb0gw4ozGz4uP4oo10oDgu+Irw3hq8L2f1HLhbXNGr6A22zGQY1ZC5/KWpG+zgyUvvUryAK1uPGkzMdU8jlceUJVfAxj9+5GSlFVlWcECXV7U+insC3V2g43di0TLAFt6+DHOxyv4fOCMV3rnKZC0Ti9Va8kUd8SyPEpunfj6/XQoMFGBiZZUmFQEeQcKAS54h6J0dSYfNaq8LH1glYIZwUfod25HXFBv9/1UToENKVf5Is6eW6qqQJBkgKe+cA+JVlreMCEioV7ZrNhXHk2oSzWIMOJ5jASRpsXYcIMAG0iPHyh/ccJRx/U620vWG7/7bGQJgqy32oF22G7AMo32qe+cOFOn1d+OMEWm1nms5Ajan4wbjk5Zrp7FQ7FVNnbKiEXO5gfi5VvO+BVHQc/ltb8C3lYpK9zFAdiQHRT6hpI9q+FdhufryRJCjENRcs2MywtEZa3APbwFzdh0zquFNz9abpqDtnVTOkobMPiDcjD8vi30rEsaQ3JGcZCdcUgiC3+rmLtLh/sirvhVsZZuE1AGWQBp9jr3nHaSLxV3yYA9jM2bHCSaajj7q1nH8PIuaamlr5LrQnS0yV6LEOc79op/g1qGnA9v31iFprFo2wElnVthcVDXoh3MtudQ/DdXgSupCKgFCgpSHH7tg4pCfdiCZjJ/X7ho3HVzTZpOfUw3XiG7wu/Ps=";       // encrypted secrets. A team page holds one locked box per game size (16, 15 or 14 players); the passcode entered decides which one opens
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, CODES = {}, NAME = '', PLAYERS = 16, SIZES = null, VARIANTS = null;   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -418,10 +418,10 @@ function hostPage(){
   const tm = id => `<td style="color:${TEAMS[id].color}"><b>${TEAMS[id].name}</b></td>`;
   return `
   <div class="head"><h1>${bash()}</h1><span class="ribbon">Host desk</span></div>
-  <div class="panel"><h2>How many players?</h2>
+  ${(VARIANTS || []).length > 1 ? `<div class="panel"><h2>How many players?</h2>
     <p class="muted">Pick the game size. Each size has its own team passcodes and its own answers, so give every team the passcode shown for the size you choose.</p>
-    <div class="row">${(VARIANTS || []).map(v => `<button class="${v.players === PLAYERS ? 'primary' : ''}" data-players="${v.players}">${v.players} players<br><span style="font-weight:700;font-size:14px">${IDS.map(id => v.sizes[id]).join(' + ')}</span></button>`).join('')}</div>
-  </div>
+    <div class="row">${VARIANTS.map(v => `<button class="${v.players === PLAYERS ? 'primary' : ''}" data-players="${v.players}">${v.players} players<br><span style="font-weight:700;font-size:14px">${IDS.map(id => v.sizes[id]).join(' + ')}</span></button>`).join('')}</div>
+  </div>` : ''}
   <div class="panel"><h2>Answers for ${PLAYERS} players</h2><div class="scroll"><table>
     <tr><th>Team</th><th>Girls</th><th>Page</th><th>Team passcode</th><th>Mystery card</th><th>Held by</th></tr>
     ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${t.size}</td><td>${esc((CODES[id] || {}).page || '')}</td><td><b>${esc((CODES[id] || {}).code || '')}</b></td><td>${esc(nm(t.mystery))}</td><td>#${t.cards.indexOf(t.mystery) + 1}</td></tr>`; }).join('')}
