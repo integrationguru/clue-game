@@ -135,8 +135,9 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "orange";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "hMbB99kcuXhOUpElQiKbfHMvT8cxV5JlX26bIo8mWBF8X+SkOAS2bOvah7ohMfFLJXbDhZru4MfWUy3u8+X/h0LB5P7E1TiF/TWsBxL/CZ7XB8pAX2OUU3HIxMX1rLpGk2eY75+PmzdF4xd0PhmsprRVH2HIeM61e80kra5USM/c4QXHTZbsDKWoqmDOZ5C7h7O64lU9Xf51Mg==";       // the deal number, code words and host PIN, encrypted with this page's access code
-let DEAL_NUMBER = 0, HOST_PIN = '', READY = false;
+const LOCK = "wCZTVBqcjroGSKSygjDckQWrnHsiv1kVMDMM6tzBrvBO0UHbzrinF0nETh3t9QifBQglqJNQ9afwDYFVgcPlwR2AJEhOp8vhr1cmy3zdSqtnO+aViKLCrRrQaRlYNPWc9VUZh82tw9xTxzZ5gCDdM+ZFGiNm743Y2HZqUuD1lDDJ8p6lUCvD6wzW42zmEdjDxXGFVK8v1BS//n7B2kSorFDAGtJ8tzQ2";       // the deal number, code words and host PIN, encrypted with this page's access code
+let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
+const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
 const TEAMS = {
   teal:   { name:'Team Teal',   color:'var(--teal)',   kind:'room',   plural:'Rooms',  kindQ:'WHERE', deck:['R1','R2','R3','R4','R5'] },
@@ -278,7 +279,7 @@ function teamPage(){
   const li = n => `<li class="${isDone(n) ? 'done' : ''} ${n === nx ? 'next' : ''} ${n === view.step ? 'open' : ''} ${n === 10 ? 'solve' : ''}"><button class="st" data-step="${n}" aria-current="${n === view.step ? 'step' : 'false'}"><span class="dot">${isDone(n) ? '&#10003;' : (n === 10 ? '?' : n)}</span><span class="lbl">${n === 10 ? 'Solve the case' : esc(STEPS[n])}</span></button></li>`;
   const body = view.step === 1 ? stepCard() : view.step === 2 ? stepMeet() : view.step === 3 ? stepAnnounce() : view.step === 10 ? stepSolve() : stepCode(view.step);
   return `
-  <div class="head"><h1>The 13 Clue Birthday Bash</h1><span class="ribbon">${t.name} &middot; the ${t.plural}</span></div>
+  <div class="head"><h1>${bash()}</h1><span class="ribbon">${t.name} &middot; the ${t.plural}</span></div>
   <div class="game">
     <ol class="map" aria-label="Game map">${[1,2,3,4,5,6,7,8,9,10].map(li).join('')}</ol>
     <div class="stack">
@@ -339,7 +340,7 @@ function clueRow(c){ return `<div class="clue">${art(c.card)}<span>${esc(clueTex
 function stepCode(n){
   const s = load(), t = TEAMS[ID];
   const intro = n === 4 ? ['Scavenger hunt', 'Finish the hunt to win a code word.']
-    : n === 9 ? ['Birthday story', 'Tell a 1 to 2 minute story about the birthday girl to win your last code word.']
+    : n === 9 ? [esc(STEPS[9]), `Tell a 1 to 2 minute story about ${NAME ? esc(NAME) : 'the birthday girl'} to win your last code word.`]
     : [esc(STEPS[n]), 'Play the game to win a code word.'];
   const w = s.stepWord[n];
   const mine = w ? (() => { let at = 0; for (const x of s.words) { if (x === w) break; at += codeValue(ID, x); } return t.clues.slice(at, at + codeValue(ID, w)); })() : [];
@@ -385,7 +386,7 @@ function stepSolve(){
 function hostPage(){
   const tm = id => `<td style="color:${TEAMS[id].color}"><b>${TEAMS[id].name}</b></td>`;
   return `
-  <div class="head"><h1>The 13 Clue Birthday Bash</h1><span class="ribbon">Host desk</span></div>
+  <div class="head"><h1>${bash()}</h1><span class="ribbon">Host desk</span></div>
   <div class="panel"><h2>Answers</h2><div class="scroll"><table>
     <tr><th>Team</th><th>Mystery card</th><th>Held by</th></tr>
     ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${esc(nm(t.mystery))}</td><td>#${t.cards.indexOf(t.mystery) + 1}</td></tr>`; }).join('')}
@@ -420,6 +421,7 @@ async function tryCode(code, quiet){
   try {
     const sec = await unlock(norm(code));
     DEAL_NUMBER = sec.deal; HOST_PIN = sec.pin;
+    if (sec.name) { NAME = sec.name; STEPS[9] = NAME + '\u2019s story'; document.title = NAME + '\u2019s 13 Clue Birthday Bash'; }
     for (const id in sec.words) Object.assign(TEAMS[id], sec.words[id]);
     deal(); READY = true; view.flash = null;
     try { localStorage.setItem('bash13-code-' + SITE, norm(code)); } catch (e) {}
