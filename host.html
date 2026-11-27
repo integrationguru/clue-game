@@ -1,0 +1,505 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>The 13 Clue Birthday Bash</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@400;700;800&family=Special+Elite&display=swap">
+<style>
+/* Layout: a trail map of 9 stations plus Solve down the left, the open station on the right. Single night-sky look by choice. */
+:root{
+  color-scheme:dark;
+  --bg:#1b1530; --panel:#271f45; --panel2:#33295a; --line:#4a3f78;
+  --ink:#f6f1ff; --muted:#b3a9d6; --gold:#ffd166; --ok:#7ae582; --bad:#ff7b7b;
+  --teal:#2ec4b6; --red:#ff4d6d; --orange:#ff9f1c; --team:var(--gold); --on-team:#1b1530;
+  --cloud:#ffffff; --cloud2:#e6defa; --cloud3:#cfc3ee;
+  --display:"Bowlby One","Arial Black",Impact,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --type:"Special Elite","Courier New",monospace;
+}
+[hidden]{display:none!important}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg) radial-gradient(circle at 80% -10%,#3a2c70 0,transparent 55%) no-repeat;color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.4}
+*{box-sizing:border-box}
+.wrap{max-width:1040px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:clamp(26px,5vw,44px);line-height:1.05}
+h2{font-size:26px}
+h3{font-size:18px}
+p{margin:0}
+.eyebrow{font-family:var(--type);text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--gold)}
+.muted{color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 20px;font-weight:800;background:var(--panel2);color:var(--ink)}
+button.primary{background:var(--team);color:var(--on-team)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);padding:8px 12px;font-weight:700;font-size:14px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+textarea{width:100%;min-height:80px;resize:vertical}
+input.code{font-family:var(--display);font-size:30px;letter-spacing:.3em;text-transform:uppercase;width:7.2em;text-align:center}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.ribbon{font-family:var(--display);background:var(--team);color:var(--on-team);padding:8px 16px;border-radius:999px;font-size:17px}
+.art{display:block;width:100%;height:auto}
+
+/* trail map */
+.game{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.map{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.map li{position:relative;padding-bottom:10px}
+.map li:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:0;border-left:4px dotted var(--line)}
+.map li.done:not(:last-child)::before{border-color:var(--team)}
+.st{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;padding:0;border-radius:24px;font-weight:800;color:var(--muted)}
+.st .dot{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:19px;background:var(--bg);border:3px solid var(--line);color:var(--muted)}
+.done .st .dot{background:var(--team);border-color:var(--team);color:var(--on-team)}
+.next .st .dot{border-color:var(--gold);color:var(--gold);animation:pulse 1.6s ease-in-out infinite}
+.open .st{color:var(--ink)}
+.open .st .dot{box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--ink)}
+.solve .st .dot{border-radius:12px;border-color:var(--gold);color:var(--gold)}
+.solve.done .st .dot{background:var(--gold);color:#1b1530}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,209,102,.25)}}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.nums button{min-height:84px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px}
+.nums button b{font-family:var(--display);font-weight:400;font-size:30px;line-height:1}
+.nums button.seen{box-shadow:inset 0 0 0 3px var(--team)}
+.nums button.pick{background:var(--team);color:var(--on-team)}
+.msg{border-radius:12px;padding:12px 14px;font-weight:700;background:var(--panel2)}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.tile{position:relative;background:var(--panel2);border:3px solid transparent;border-radius:14px;padding:8px 6px 6px;text-align:center;font-weight:800;font-size:13px;line-height:1.15;display:flex;flex-direction:column;gap:4px;align-items:center}
+.tile .art{width:64px}
+.tile.out{opacity:.35}
+.tile.out::after{content:"";position:absolute;left:10%;right:10%;top:36%;border-top:5px solid var(--bad);transform:rotate(-18deg)}
+.tile.last{border-color:var(--gold);color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--display);padding:8px 12px;border-radius:10px;background:var(--panel2);border:3px solid transparent;min-width:54px;text-align:center}
+.chip.out{opacity:.35;text-decoration:line-through;text-decoration-thickness:3px}
+.chip.last{border-color:var(--gold);color:var(--gold)}
+.clue{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;font-family:var(--type);background:var(--bg);border-radius:12px;padding:8px 12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair label,.field{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:14px;color:var(--muted);min-width:0}
+.stmt{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center}
+.tag{font-weight:800;text-align:center;border-radius:8px;padding:6px 0}
+.tag.t{background:var(--ok);color:#12301a}
+.tag.l{background:var(--bad);color:#3a1010}
+.said{font-family:var(--type);background:var(--bg);border-left:5px solid var(--team);border-radius:8px;padding:10px 14px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.win{text-align:center;border:3px solid var(--gold);align-items:center}
+.win h2{font-size:clamp(30px,8vw,56px);color:var(--gold)}
+footer{display:flex;justify-content:flex-end}
+
+/* cloud reveal */
+.sky{position:fixed;inset:0;z-index:50;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 42%,#5a45a8 0%,#2a2058 48%,#140f29 100%);
+  padding:calc(env(safe-area-inset-top,0px) + 20px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(20px,env(safe-area-inset-left,0px))}
+.sky .star{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--gold);animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.2}}
+.sky-card{position:relative;z-index:1;max-width:560px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;opacity:0;transform:scale(.6)}
+.sky-card .hi{font-family:var(--display);font-size:clamp(24px,5vw,38px)}
+.sky-card .pic{position:relative;width:min(46vmin,260px)}
+.sky-card .pic.no::after{content:"NOT IT";position:absolute;inset:38% -8% auto;font-family:var(--display);font-size:clamp(26px,7vmin,44px);color:#fff;background:var(--bad);border-radius:10px;padding:2px 0;transform:rotate(-14deg);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.sky-card .big{font-family:var(--display);font-size:clamp(34px,8vw,64px);line-height:1.02;color:var(--tone,var(--gold));text-wrap:balance}
+.sky-card .txt{font-family:var(--type);font-size:clamp(18px,3vw,24px)}
+.sky-card button{font-size:18px;padding:14px 28px;background:var(--gold);color:#1b1530;margin-top:6px}
+.bank{position:absolute;top:-12%;bottom:-12%;width:70%;z-index:2;pointer-events:none}
+.bank.l{left:-8%} .bank.r{right:-8%}
+.puff{position:absolute;border-radius:50%;animation:bob 3s ease-in-out infinite alternate}
+@keyframes bob{to{translate:0 -14px}}
+.sky.go .bank.l{animation:partL var(--d,1.8s) cubic-bezier(.55,0,.25,1) var(--w,.9s) forwards}
+.sky.go .bank.r{animation:partR var(--d,1.8s) cubic-bezier(.55,0,.25,1) var(--w,.9s) forwards}
+.sky.go .sky-card{animation:pop .8s cubic-bezier(.2,1.5,.4,1) 1.7s forwards}
+.wisp{position:absolute;z-index:0;width:34vmax;height:9vmax;border-radius:50%;background:var(--cloud3);opacity:.16;filter:blur(6px);animation:drift 26s linear infinite}
+@keyframes partL{to{transform:translateX(-125%)}}
+@keyframes partR{to{transform:translateX(125%)}}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+@keyframes drift{from{transform:translateX(-60vw)}to{transform:translateX(120vw)}}
+@media (prefers-reduced-motion:reduce){
+  .bank,.wisp{display:none}
+  .sky.go .sky-card{animation:pop .01s linear .2s forwards}
+  .next .st .dot,.sky .star{animation:none}
+}
+@media (max-width:780px){
+  .game{grid-template-columns:1fr}
+  .map{flex-direction:row;flex-wrap:wrap;gap:8px}
+  .map li{padding:0}
+  .map li::before{display:none}
+  .st .lbl{display:none}
+  .st .dot{width:42px;height:42px;font-size:17px}
+  .pair{grid-template-columns:1fr}
+}
+</style>
+
+<div class="wrap" id="app"></div>
+<div class="sky" id="sky" hidden></div>
+
+<script>
+/* ===================== GAME SETUP — edit here ===================== */
+const SITE = "host";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
+const LOCK = "O1gGdUKw20wBttOTng+AskDygdLO74mxIDfjDuUQpCbA4pWpIXcHnNFD6WesR47nA+wy7Ta8Y276446w1kf32d5dskQ/sJCy2Oaz30yzgMXUNo02FTBYm9So0NLb0Al0nF6e6du/qA4oHoGWYJtptTOT/4tG2guEUqJpk2yfL2X3fyRH0DzFMl3Q4oti58ktIMMNrVURy5MX0/wIBGJGClKp6/FS68lrlL2HnmShu/rRVg0XId3BlT8ven9gmifAcTLg/dtXsLzRWMPQTzlgbLPvQPzdbTrE2Z6hGYn5DvG6g5tDXjM4XQFR6VR1f5WaGE+ZFvTsQqVtbm2GHrk/OUhkkxYPTungTM/8+uCeD7Ii/N4mcrIdwAYW8qi8dm2yN0iJxD8=";       // the deal number, code words and host PIN, encrypted with this page's access code
+let DEAL_NUMBER = 0, HOST_PIN = '', READY = false;
+const MAX_TRIES = 3;
+const TEAMS = {
+  teal:   { name:'Team Teal',   color:'var(--teal)',   kind:'room',   plural:'Rooms',  kindQ:'WHERE', deck:['R1','R2','R3','R4','R5'] },
+  red:    { name:'Team Red',    color:'var(--red)',    kind:'person', plural:'People', kindQ:'WHO',   deck:['P1','P2','P3','P4','P5'] },
+  orange: { name:'Team Orange', color:'var(--orange)', kind:'thing',  plural:'Things', kindQ:'WHAT',  deck:['T1','T2','T3','T4','T5','T6'] },
+};
+const NAMES = {
+  R1:'Kitchen', R2:'Sunroom', R3:'Basement', R4:'Garage', R5:'Piano Room',
+  P1:'Lady Lavender', P2:'Captain Cobalt', P3:'Madame Marigold', P4:'Professor Pistachio', P5:'Baroness Blush',
+  T1:'Candlestick', T2:'Golden Key', T3:'Magnifying Glass', T4:'Pocket Watch', T5:'Music Box', T6:'Teacup',
+};
+const STEPS = [null,'Get your card','Team meeting','Truths and lies','Scavenger hunt','States & Capitals','Tetris','Toy Story','Train of Thought','Birthday story'];
+/* ================================================================== */
+
+/* ---------- card pictures ---------- */
+const person = (bg, coat, skin, extra) => `<path d="M20 90q0-26 30-26t30 26z" fill="${coat}"/><circle cx="50" cy="46" r="16" fill="${skin}"/><circle cx="44" cy="45" r="2" fill="#1b1530"/><circle cx="56" cy="45" r="2" fill="#1b1530"/><path d="M44 52q6 5 12 0" stroke="#1b1530" stroke-width="2" fill="none" stroke-linecap="round"/>${extra}`;
+const steam = x => `<path d="M${x} 30q-5-6 0-11t0-11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>`;
+const ART = {
+  R1:['#ffe1b3', `<rect x="22" y="64" width="56" height="16" rx="4" fill="#5b4b8a"/><rect x="24" y="46" width="52" height="6" rx="3" fill="#c96f00"/><rect x="30" y="44" width="40" height="22" rx="5" fill="#ff9f1c"/><rect x="28" y="38" width="44" height="7" rx="3.5" fill="#ffd166"/><circle cx="50" cy="35" r="4" fill="#c96f00"/>${steam(40)}${steam(60)}`],
+  R2:['#bfe9ff', `<rect x="22" y="22" width="56" height="56" rx="6" fill="#7fd3ff"/><circle cx="62" cy="40" r="10" fill="#ffd166"/><path d="M22 66h56v8a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4z" fill="#7ae582"/><path d="M50 22v56M22 50h56" stroke="#fff" stroke-width="5"/><rect x="22" y="22" width="56" height="56" rx="6" fill="none" stroke="#fff" stroke-width="5"/>`],
+  R3:['#cfc3ee', `<path d="M20 30h15v13h15v13h15v13h15v11H20z" fill="#5b4b8a"/><path d="M70 10v14" stroke="#1b1530" stroke-width="3"/><circle cx="70" cy="29" r="7" fill="#ffd166"/><path d="M30 20l8 10M26 30h12V18" stroke="#1b1530" stroke-width="0" fill="none"/>`],
+  R4:['#ffd0c2', `<path d="M16 48L50 22l34 26v32H16z" fill="#ff7b54"/><rect x="30" y="52" width="40" height="28" rx="2" fill="#fff"/><path d="M30 59h40M30 66h40M30 73h40" stroke="#cfc3ee" stroke-width="2.5"/><circle cx="50" cy="40" r="4" fill="#fff"/>`],
+  R5:['#ffd6e4', `<rect x="16" y="34" width="68" height="38" rx="7" fill="#1b1530"/><rect x="21" y="48" width="58" height="19" rx="2" fill="#fff"/><path d="M29.300 48v19M37.600 48v19M45.900 48v19M54.200 48v19M62.500 48v19M70.800 48v19" stroke="#cfc3ee" stroke-width="1.5"/><path d="M27 48h5v11h-5zM35.300 48h5v11h-5zM51.900 48h5v11h-5zM60.200 48h5v11h-5zM68.500 48h5v11h-5z" fill="#1b1530"/><circle cx="44" cy="26" r="4" fill="#ff4d6d"/><path d="M48 26V12l10 3" stroke="#ff4d6d" stroke-width="3" fill="none"/>`],
+  P1:['#e4d9ff', person('', '#7b5cd6', '#f2c9a0', `<ellipse cx="50" cy="33" rx="28" ry="6" fill="#5a3fb8"/><path d="M36 33q0-17 14-17t14 17z" fill="#7b5cd6"/><rect x="36" y="28" width="28" height="4" fill="#ffd166"/>`)],
+  P2:['#cfe0ff', person('', '#1e3a8a', '#c98d5e', `<path d="M34 34q0-16 16-16t16 16z" fill="#fff"/><rect x="31" y="32" width="38" height="6" rx="3" fill="#1e3a8a"/><circle cx="50" cy="25" r="4" fill="#ffd166"/><path d="M42 68l8 6 8-6" stroke="#ffd166" stroke-width="3" fill="none"/>`)],
+  P3:['#fff0b8', person('', '#f5a300', '#8d5a3b', `<circle cx="50" cy="22" r="9" fill="#3b2416"/><path d="M33 44q0-18 17-18t17 18q-6-9-17-9t-17 9z" fill="#3b2416"/><path d="M38 68q12 10 24 0" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/>`)],
+  P4:['#d6f5c9', person('', '#4c9f38', '#f7d7b5', `<path d="M34 40q2-14 16-14t16 14q-8-6-16-6t-16 6z" fill="#8a8a8a"/><circle cx="43.500" cy="45" r="6" fill="none" stroke="#1b1530" stroke-width="2.5"/><circle cx="56.500" cy="45" r="6" fill="none" stroke="#1b1530" stroke-width="2.5"/><path d="M50 68l-9-5v10zM50 68l9-5v10z" fill="#ff4d6d"/>`)],
+  P5:['#ffd6e4', person('', '#ff6fa3', '#e0a878', `<path d="M32 62q-4-36 18-36t18 36q-4-22-18-22T32 62z" fill="#5a2a1a"/><path d="M37 31l4-10 4 7 5-11 5 11 4-7 4 10z" fill="#ffd166"/><circle cx="50" cy="21" r="2" fill="#ff4d6d"/>`)],
+  T1:['#fff0b8', `<ellipse cx="50" cy="82" rx="18" ry="5" fill="#d99a00"/><rect x="46" y="58" width="8" height="24" fill="#f5b800"/><rect x="38" y="54" width="24" height="7" rx="3" fill="#d99a00"/><rect x="43" y="30" width="14" height="25" rx="2" fill="#fff"/><path d="M50 10q10 11 0 20q-10-9 0-20z" fill="#ff9f1c"/>`],
+  T2:['#ffe1b3', `<circle cx="34" cy="38" r="13" fill="none" stroke="#f5b800" stroke-width="8"/><path d="M43 47l32 32M64 68l8-8M72 76l7-7" stroke="#f5b800" stroke-width="8" stroke-linecap="round"/>`],
+  T3:['#d9f6f2', `<path d="M58 58l22 22" stroke="#ff7b54" stroke-width="10" stroke-linecap="round"/><circle cx="43" cy="43" r="20" fill="#bfe9ff" stroke="#1b1530" stroke-width="6"/><path d="M33 38q4-8 12-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`],
+  T4:['#e4d9ff', `<circle cx="50" cy="15" r="6" fill="none" stroke="#f5b800" stroke-width="4"/><rect x="45" y="20" width="10" height="10" fill="#f5b800"/><circle cx="50" cy="56" r="26" fill="#fff" stroke="#f5b800" stroke-width="7"/><path d="M50 56V40M50 56l11 7" stroke="#1b1530" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="56" r="3" fill="#1b1530"/>`],
+  T5:['#ffd0c2', `<path d="M24 54l9-22h50l-9 22z" fill="#c9184a"/><rect x="24" y="54" width="50" height="26" rx="4" fill="#ff4d6d"/><rect x="44" y="62" width="10" height="9" rx="2" fill="#ffd166"/><circle cx="42" cy="26" r="4" fill="#1b1530"/><path d="M46 26V12l9 3" stroke="#1b1530" stroke-width="3" fill="none"/><circle cx="64" cy="22" r="3" fill="#1b1530"/><path d="M67 22V12" stroke="#1b1530" stroke-width="2.5"/>`],
+  T6:['#d9f6f2', `<ellipse cx="48" cy="80" rx="28" ry="5" fill="#fff"/><circle cx="72" cy="58" r="8" fill="none" stroke="#2ec4b6" stroke-width="5"/><path d="M26 46h44q0 30-22 30T26 46z" fill="#2ec4b6"/><path d="M26 46h44" stroke="#fff" stroke-width="4"/>${steam(40).replace('30q','38q')}${steam(56).replace('30q','38q')}`],
+};
+const art = c => `<svg class="art" viewBox="0 0 100 100" role="img" aria-label="${esc(nm(c))}"><circle cx="50" cy="50" r="50" fill="${ART[c][0]}"/>${ART[c][1]}</svg>`;
+
+const IDS = Object.keys(TEAMS);
+const nm = c => NAMES[c] || c;
+const ORDER = ['red','teal','orange'];   // always shown as WHO, WHERE, WHAT
+const rivals = id => ORDER.filter(x => x !== id);
+const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function esc(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* ---------- the random deal: same result in every file because it comes from DEAL_NUMBER ---------- */
+function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function shuffle(arr, r){ const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function deal(){
+  const r = rng(DEAL_NUMBER);
+  for (const id of IDS) { const t = TEAMS[id]; t.size = t.deck.length; t.cards = shuffle(t.deck, r); t.mystery = t.deck[Math.floor(r() * t.deck.length)]; }
+  for (const id of IDS) {
+    const all = rivals(id).flatMap(o => TEAMS[o].cards.map((c, i) => ({ team:o, num:i + 1, card:c })).filter(x => x.card !== TEAMS[o].mystery));
+    TEAMS[id].clues = shuffle(all, r);
+  }
+  // five ready-made statements per team: 2 true, 3 lies (the three liars swap cards with each other)
+  for (const id of IDS) {
+    const t = TEAMS[id], girls = shuffle(t.cards.map((c, i) => i + 1), r).slice(0, 5), liars = girls.slice(2);
+    t.stmts = shuffle(girls.map((num, k) => ({ num, truth:k < 2, card:k < 2 ? t.cards[num - 1] : t.cards[liars[(k - 2 + 1) % 3] - 1] })), r);
+  }
+}
+// How many clues each code word unlocks: hunt 2, each game 1, story takes whatever is left.
+function codeValue(id, word){
+  const t = TEAMS[id];
+  if (t.hunt && word === t.hunt) return 2;
+  if ((t.games || []).includes(word)) return 1;
+  if (t.story && word === t.story) return t.clues.length - 2 - t.games.length;
+  return 0;
+}
+const clueText = c => `${TEAMS[c.team].name} #${c.num} holds the ${nm(c.card)}. Not the mystery ${TEAMS[c.team].kind}.`;
+
+/* ---------- saved state (this device only) ---------- */
+const ID = IDS.includes(SITE) ? SITE : null;
+let S = null;
+function load(){
+  if (S) return S;
+  try { S = JSON.parse(localStorage.getItem('bash13-' + ID)); } catch (e) {}
+  if (S && S.deal !== DEAL_NUMBER) S = null;
+  return S = S || { deal:DEAL_NUMBER, names:{}, met:false, announced:false, notes:{}, words:[], stepWord:{}, tries:0, solvedAt:null };
+}
+function save(){ try { localStorage.setItem('bash13-' + ID, JSON.stringify(S)); } catch (e) {} }
+function wipe(){ S = null; try { localStorage.removeItem('bash13-' + ID); } catch (e) {} }
+
+function unlocked(){ return TEAMS[ID].clues.slice(0, load().words.reduce((a, w) => a + codeValue(ID, w), 0)); }
+function isDone(n){
+  const s = load(), t = TEAMS[ID];
+  if (n === 1) return Object.keys(s.names).length >= t.size;
+  if (n === 2) return !!s.met;
+  if (n === 3) return s.announced;
+  if (n === 10) return !!s.solvedAt;
+  return !!s.stepWord[n];
+}
+function nextStep(){ for (let n = 1; n <= 9; n++) if (!isDone(n)) return n; return 10; }
+function nextAfter(k){ for (let n = k + 1; n <= 9; n++) if (!isDone(n)) return n; return nextStep(); }
+
+/* ---------- cloud reveal ---------- */
+const sky = document.getElementById('sky');
+let skyQueue = [], skyDone = null;
+function bank(side, layer){
+  const col = ['var(--cloud3)','var(--cloud2)','var(--cloud)'][layer];
+  let h = '';
+  for (let i = 0; i < 8; i++) {
+    const size = 30 + Math.random() * 24, top = -8 + i * 14 + Math.random() * 6, edge = 46 + layer * 16 + Math.random() * 14 - size / 2;
+    h += `<span class="puff" style="width:${size}vmax;height:${size}vmax;top:${top}%;${side === 'l' ? 'left' : 'right'}:${edge - 62}%;background:${col};animation-delay:${-Math.random() * 3}s"></span>`;
+  }
+  // back layers leave first and slower, the white front layer last: the clouds peel apart
+  return `<div class="bank ${side}" style="--w:${.5 + layer * .35}s;--d:${2.2 - layer * .3}s">${h}</div>`;
+}
+function showSky(){
+  const it = skyQueue[0], more = skyQueue.length - 1;
+  let bg = '';
+  for (let i = 0; i < 30; i++) bg += `<span class="star" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;scale:${.5 + Math.random()};animation-delay:${-Math.random() * 2.4}s"></span>`;
+  for (let i = 0; i < 4; i++) bg += `<span class="wisp" style="top:${8 + i * 24}%;animation-delay:${-i * 7}s;animation-duration:${22 + i * 5}s"></span>`;
+  sky.innerHTML = `${bg}<div class="sky-card" style="--tone:${it.tone || 'var(--gold)'}">
+    ${it.hi ? `<p class="hi">${esc(it.hi)}</p>` : ''}<p class="eyebrow">${esc(it.eyebrow)}</p>
+    ${it.card ? `<div class="pic ${it.no ? 'no' : ''}">${art(it.card)}</div>` : ''}
+    ${it.big ? `<p class="big">${esc(it.big)}</p>` : ''}${it.text ? `<p class="txt">${esc(it.text)}</p>` : ''}
+    <button id="sky-next">${more ? `Next clue` : (it.btn || 'Got it')}</button></div>
+    ${[0,1,2].map(l => bank('l', l) + bank('r', l)).join('')}`;
+  sky.hidden = false; sky.classList.remove('go'); void sky.offsetWidth; sky.classList.add('go');
+  setTimeout(() => { const b = document.getElementById('sky-next'); if (b) b.focus(); }, 2600);
+}
+function reveal(items, done){ if (!items.length) return done && done(); skyQueue = items; skyDone = done || null; showSky(); }
+sky.addEventListener('click', e => {
+  if (!e.target.closest('#sky-next')) return;
+  skyQueue.shift();
+  if (skyQueue.length) return showSky();
+  sky.hidden = true; sky.innerHTML = '';
+  if (skyDone) skyDone();
+});
+
+/* ---------- view state ---------- */
+let view = { step:1, pick:null, flash:null, hostOpen:false, tools:false, arm:false };
+const app = document.getElementById('app');
+const flash = () => view.flash ? `<div class="msg ${view.flash.k}" role="status">${view.flash.t}</div>` : '';
+
+/* ---------- team site ---------- */
+function teamPage(){
+  const t = TEAMS[ID], nx = nextStep();
+  const li = n => `<li class="${isDone(n) ? 'done' : ''} ${n === nx ? 'next' : ''} ${n === view.step ? 'open' : ''} ${n === 10 ? 'solve' : ''}"><button class="st" data-step="${n}" aria-current="${n === view.step ? 'step' : 'false'}"><span class="dot">${isDone(n) ? '&#10003;' : (n === 10 ? '?' : n)}</span><span class="lbl">${n === 10 ? 'Solve the case' : esc(STEPS[n])}</span></button></li>`;
+  const body = view.step === 1 ? stepCard() : view.step === 2 ? stepMeet() : view.step === 3 ? stepAnnounce() : view.step === 10 ? stepSolve() : stepCode(view.step);
+  return `
+  <div class="head"><h1>The 13 Clue Birthday Bash</h1><span class="ribbon">${t.name} &middot; the ${t.plural}</span></div>
+  <div class="game">
+    <ol class="map" aria-label="Game map">${[1,2,3,4,5,6,7,8,9,10].map(li).join('')}</ol>
+    <div class="stack">
+      <p class="eyebrow">${view.step === 10 ? 'Final step' : `Step ${view.step} of 9`} &middot; ${unlocked().length} of ${t.clues.length} clues</p>
+      ${body}
+      ${view.step !== 10 ? `<div class="row"><button class="ghost" data-step="10">Case board and Solve</button></div>` : ''}
+    </div>
+  </div>
+  <footer>${view.tools ? tools() : '<button class="ghost" data-tools="1">Host</button>'}</footer>`;
+}
+function tools(){
+  if (!view.hostOpen) return `<form class="row" data-form="pin"><input id="pin-in" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Host PIN" aria-label="Host PIN" style="width:8em"><button class="ghost">Open</button></form>`;
+  return `<div class="row"><button class="ghost" data-more="1">Give 1 more try</button><button class="ghost" data-reset="1">${view.arm ? 'Tap again to erase this team' : 'Reset this team'}</button></div>`;
+}
+
+function stepCard(){
+  const t = TEAMS[ID], s = load(), p = view.pick;
+  return `
+  <div class="panel">
+    <h2>Get your card</h2>
+    <p>One at a time. Tap your number.</p>
+    <div class="nums">${t.cards.map((c, i) => `<button class="${s.names[i + 1] ? 'seen' : ''} ${p === i + 1 ? 'pick' : ''}" data-num="${i + 1}"><b>${i + 1}</b>${s.names[i + 1] ? esc(s.names[i + 1]) : '&nbsp;'}</button>`).join('')}</div>
+    ${p ? `<form class="row" data-form="name"><label class="field">${t.name} #${p}: your name or initials<input id="name-in" maxlength="14" autocomplete="off" value="${esc(s.names[p] || '')}"></label><button class="primary" style="align-self:flex-end">Reveal my card</button></form>` : ''}
+    ${flash()}
+  </div>`;
+}
+
+function stmtText(st){ const n = load().names[st.num]; return `Our #${st.num}${n ? ' (' + n + ')' : ''} holds the ${nm(st.card)}.`; }
+function stepMeet(){
+  const t = TEAMS[ID];
+  return `
+  <div class="panel">
+    <h2>Team meeting</h2>
+    <p>Tell your team which ${t.kind} you hold. Then learn your five statements: <b>2 are true and 3 are lies.</b> Soon you will read them to the other teams.</p>
+    ${t.stmts.map(st => `<div class="stmt"><span class="said">${esc(stmtText(st))}</span><span class="tag ${st.truth ? 't' : 'l'}">${st.truth ? 'True' : 'Lie'}</span></div>`).join('')}
+    <p class="muted">Pick one speaker. Practise a straight face.</p>
+    <div class="row"><button class="primary" data-met="1">We are ready</button></div>
+  </div>`;
+}
+
+function stepAnnounce(){
+  const s = load();
+  return `
+  <div class="panel">
+    <h2>Truths and lies</h2>
+    <p>Read these to the other teams. Keep a straight face, and do not say which are true.</p>
+    ${TEAMS[ID].stmts.map(st => `<div class="said">${esc(stmtText(st))}</div>`).join('')}
+  </div>
+  <div class="panel">
+    <h2>What they said</h2>
+    <p class="muted">Jot down the other teams' statements. Your clues will show which were lies.</p>
+    ${rivals(ID).map(r => `<label class="field" style="color:${TEAMS[r].color}">${TEAMS[r].name}<textarea id="note-${r}" data-note="${r}">${esc(s.notes[r] || '')}</textarea></label>`).join('')}
+    <div class="row"><button class="primary" data-announced="1">Done</button></div>
+  </div>`;
+}
+
+function clueRow(c){ return `<div class="clue">${art(c.card)}<span>${esc(clueText(c))}</span></div>`; }
+function stepCode(n){
+  const s = load(), t = TEAMS[ID];
+  const intro = n === 4 ? ['Scavenger hunt', 'Finish the hunt to win a code word.']
+    : n === 9 ? ['Birthday story', 'Tell a 1 to 2 minute story about the birthday girl to win your last code word.']
+    : [esc(STEPS[n]), 'Play the game to win a code word.'];
+  const w = s.stepWord[n];
+  const mine = w ? (() => { let at = 0; for (const x of s.words) { if (x === w) break; at += codeValue(ID, x); } return t.clues.slice(at, at + codeValue(ID, w)); })() : [];
+  return `
+  <form class="panel" data-form="word">
+    <h2>${intro[0]}</h2>
+    ${w ? `<p class="msg ok">Done. Code word ${w}.</p>${mine.map(clueRow).join('')}`
+        : `<p>${intro[1]}</p><div class="row"><input id="word-code" class="code" autocomplete="off" autocapitalize="characters" maxlength="3" aria-label="Three-letter code word"><button class="primary">Unlock</button></div>`}
+    ${flash()}
+  </form>`;
+}
+
+function board(r, got){
+  const t = TEAMS[r], mine = got.filter(c => c.team === r);
+  const outC = mine.map(c => c.card), outN = mine.map(c => c.num);
+  const lastC = t.size - outC.length === 1, lastN = t.size - outN.length === 1;
+  return `<div class="panel"><h3 style="color:${t.color}">${t.name}: which ${t.kind}?</h3>
+    <div class="tiles">${t.deck.map(c => `<div class="tile ${outC.includes(c) ? 'out' : (lastC ? 'last' : '')}">${art(c)}${esc(nm(c))}</div>`).join('')}</div>
+    <h3 style="color:${t.color}">Who holds it?</h3>
+    <div class="chips">${t.cards.map((c, i) => `<span class="chip ${outN.includes(i + 1) ? 'out' : (lastN ? 'last' : '')}">#${i + 1}</span>`).join('')}</div></div>`;
+}
+
+function stepSolve(){
+  const s = load(), got = unlocked(), left = MAX_TRIES - s.tries;
+  const boards = rivals(ID).map(r => board(r, got)).join('');
+  if (s.solvedAt) return `<div class="panel win"><p class="eyebrow">Case closed</p><h2>Solved!</h2>
+      <p><b>Finished at ${new Date(s.solvedAt).toLocaleTimeString([], { hour:'numeric', minute:'2-digit', second:'2-digit' })}</b> &middot; ${s.tries} ${s.tries === 1 ? 'try' : 'tries'}</p>
+      ${s.bonus ? '<p><b>Bonus: you also named your own team&rsquo;s mystery card.</b></p>' : ''}<p class="muted">Run and tell your host. Keep it secret.</p></div>${boards}`;
+  return `${boards}
+  <form class="panel" data-form="solve">
+    <h2>Solve the case</h2>
+    ${ORDER.map(r => { const t = TEAMS[r], own = r === ID; return `
+      <div class="pair">
+        <label style="color:${t.color}">${t.kindQ}: the mystery ${t.kind}${own ? ' (your own team: bonus guess)' : ''}<select id="sv-${r}-card"><option value="">Choose</option>${t.deck.map(c => `<option value="${c}">${esc(nm(c))}</option>`).join('')}</select></label>
+        <label style="color:${t.color}">Who holds it<select id="sv-${r}-num"><option value="">Choose</option>${t.cards.map((c, i) => `<option value="${i + 1}">${t.name} #${i + 1}${own && s.names[i + 1] ? ' ' + esc(s.names[i + 1]) : ''}</option>`).join('')}</select></label>
+      </div>`; }).join('')}
+    ${flash()}
+    <div class="row"><button class="primary" ${left <= 0 ? 'disabled' : ''}>Lock in our answer</button><span class="muted">${left > 0 ? `${left} ${left === 1 ? 'try' : 'tries'} left` : 'No tries left. Ask your host.'}</span></div>
+  </form>`;
+}
+
+/* ---------- host site ---------- */
+function hostPage(){
+  const tm = id => `<td style="color:${TEAMS[id].color}"><b>${TEAMS[id].name}</b></td>`;
+  return `
+  <div class="head"><h1>The 13 Clue Birthday Bash</h1><span class="ribbon">Host desk</span></div>
+  <div class="panel"><h2>Answers</h2><div class="scroll"><table>
+    <tr><th>Team</th><th>Mystery card</th><th>Held by</th></tr>
+    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${esc(nm(t.mystery))}</td><td>#${t.cards.indexOf(t.mystery) + 1}</td></tr>`; }).join('')}
+  </table></div></div>
+  <div class="panel"><h2>Code words to hand out</h2><div class="scroll"><table>
+    <tr><th>Team</th><th>Hunt (2 clues)</th><th>Games (1 clue each)</th><th>Story</th></tr>
+    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${t.hunt}</td><td>${t.games.map((g, i) => `${esc(STEPS[5 + i])}: <b>${g}</b>`).join('<br>')}</td><td>${t.story} (${codeValue(id, t.story)} clues)</td></tr>`; }).join('')}
+  </table></div></div>
+  <div class="panel"><h2>Who holds what</h2><div class="scroll"><table>
+    <tr><th>Team</th>${[1,2,3,4,5,6].map(n => `<th>#${n}</th>`).join('')}</tr>
+    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}${[0,1,2,3,4,5].map(i => `<td>${t.cards[i] ? esc(nm(t.cards[i])) + (t.cards[i] === t.mystery ? ' &#9733;' : '') : ''}</td>`).join('')}</tr>`; }).join('')}
+  </table></div></div>`;
+}
+
+function gate(){
+  return `
+  <div class="head"><h1>The 13 Clue Birthday Bash</h1><span class="ribbon">${ID ? `${TEAMS[ID].name} &middot; the ${TEAMS[ID].plural}` : 'Host desk'}</span></div>
+  <form class="panel" data-form="gate">
+    <h2>${ID ? 'Team code' : 'Host PIN'}</h2>
+    ${ID ? '<p class="muted">Ask your host for your team code.</p>' : ''}
+    <div class="row"><input id="gate-code" class="code" autocomplete="off" maxlength="8" aria-label="Access code"><button class="primary">Open</button></div>
+    ${flash()}
+  </form>`;
+}
+async function unlock(code){
+  const raw = Uint8Array.from(atob(LOCK), c => c.charCodeAt(0));
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name:'PBKDF2', salt:raw.slice(0, 16), iterations:150000, hash:'SHA-256' }, km, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv:raw.slice(16, 28) }, key, raw.slice(28))));
+}
+async function tryCode(code, quiet){
+  try {
+    const sec = await unlock(norm(code));
+    DEAL_NUMBER = sec.deal; HOST_PIN = sec.pin;
+    for (const id in sec.words) Object.assign(TEAMS[id], sec.words[id]);
+    deal(); READY = true; view.flash = null;
+    try { localStorage.setItem('bash13-code-' + SITE, norm(code)); } catch (e) {}
+    if (ID) view.step = nextStep();
+  } catch (e) { if (!quiet) view.flash = { k:'bad', t:'That code is not right. Ask your host.' }; }
+  render();
+}
+
+function render(){
+  document.documentElement.style.setProperty('--team', ID ? TEAMS[ID].color : 'var(--gold)');
+  app.innerHTML = !READY ? gate() : ID ? teamPage() : hostPage();
+}
+
+/* ---------- actions ---------- */
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !READY) return;
+  const d = b.dataset, s = ID && load();
+  if (d.step) { view.step = +d.step; view.pick = null; view.flash = null; render(); window.scrollTo(0, 0); return; }
+  if (d.num) { view.pick = +d.num; view.flash = null; render(); const i = document.getElementById('name-in'); if (i) i.focus(); return; }
+  if (d.met) { s.met = true; save(); view.step = 3; render(); window.scrollTo(0, 0); return; }
+  if (d.announced) { s.announced = true; save(); view.step = nextStep(); return render(); }
+  if (d.tools) { view.tools = true; return render(); }
+  if (d.more) { s.tries = Math.max(0, s.tries - 1); save(); return render(); }
+  if (d.reset) { if (view.arm) { wipe(); view.arm = false; view.step = 1; } else view.arm = true; return render(); }
+});
+app.addEventListener('input', e => {
+  const d = e.target.dataset;
+  if (!READY) return;
+  if (d.note) { load().notes[d.note] = e.target.value; save(); }
+});
+app.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.dataset.form === 'gate') return tryCode(document.getElementById('gate-code').value);
+  if (!READY) return;
+  const f = e.target.dataset.form, t = TEAMS[ID], s = ID && load();
+  if (f === 'pin') {
+    if (norm(document.getElementById('pin-in').value) === HOST_PIN) { view.hostOpen = true; view.flash = null; }
+    else view.flash = { k:'bad', t:'That is not the host PIN.' };
+  }
+  if (f === 'name') {
+    const n = view.pick, v = document.getElementById('name-in').value.trim();
+    if (!v) view.flash = { k:'bad', t:'Type your name or initials first.' };
+    else {
+      s.names[n] = v; save(); view.pick = null; view.flash = null;
+      reveal([{ hi:`Hi ${v}!`, eyebrow:`You are ${t.name} #${n}, one of the ${t.plural}`, card:t.cards[n - 1], big:nm(t.cards[n - 1]), text:`Your ${t.kind} is the ${nm(t.cards[n - 1])}. Keep it secret.`, tone:t.color, btn:'Hide my card' }], () => { if (isDone(1)) { view.step = nextStep(); render(); } });
+    }
+  }
+  if (f === 'word') {
+    const w = norm(document.getElementById('word-code').value), v = codeValue(ID, w);
+    if (!w) view.flash = { k:'bad', t:'Type your three-letter code word first.' };
+    else if (s.words.includes(w)) view.flash = { k:'bad', t:`${w} has already been used.` };
+    else if (v) {
+      const before = unlocked().length;
+      // file the word under the step it belongs to: hunt = 4, story = 9, games fill 5 to 8
+      const n = w === t.hunt ? 4 : w === t.story ? 9 : 5 + t.games.indexOf(w);
+      s.words.push(w); s.stepWord[n] = w; save(); view.flash = null; view.step = n;
+      reveal(unlocked().slice(before).map((c, i) => ({ eyebrow:`Clue ${before + i + 1} of ${t.clues.length}`, card:c.card, no:true, big:nm(c.card), text:`${TEAMS[c.team].name} #${c.num} holds it. Not the mystery ${TEAMS[c.team].kind}.`, tone:TEAMS[c.team].color })), () => { view.step = nextAfter(n); render(); });
+    }
+    else if (IDS.some(o => o !== ID && codeValue(o, w))) view.flash = { k:'bad', t:`${w} is not your team's word.` };
+    else view.flash = { k:'bad', t:`${w} is not a code word. Check the spelling.` };
+  }
+  if (f === 'solve') {
+    const pick = r => ({ r, card:document.getElementById(`sv-${r}-card`).value, num:+document.getElementById(`sv-${r}-num`).value });
+    const hit = p => p.card === TEAMS[p.r].mystery && TEAMS[p.r].cards[p.num - 1] === p.card;
+    const picks = rivals(ID).map(pick), own = pick(ID);
+    if (picks.some(p => !p.card || !p.num)) view.flash = { k:'bad', t:'Choose a card and a detective for both of the other teams first.' };
+    else if (s.tries < MAX_TRIES) {
+      const right = picks.filter(hit).length, bonus = hit(own);
+      s.tries++;
+      if (right === picks.length) { s.solvedAt = Date.now(); s.bonus = bonus; view.flash = null; }
+      else view.flash = { k:'bad', t:`Not solved. ${right} of 2 answers are fully correct.` };
+      save();
+      reveal([right === picks.length
+        ? { eyebrow:'The clouds part…', big:'Case closed!', text:bonus ? 'Both answers are right, and you even named your own team\u2019s mystery card. Run and tell your host!' : 'Both answers are right. Run and tell your host!', tone:'var(--gold)', btn:'Hooray' }
+        : { eyebrow:'The clouds part…', big:'Not yet', text:`${right} of 2 answers are fully correct. ${MAX_TRIES - s.tries} ${MAX_TRIES - s.tries === 1 ? 'try' : 'tries'} left.`, tone:'var(--bad)', btn:'Back to the case board' }]);
+    }
+  }
+  render();
+});
+
+{ let saved = null; try { saved = localStorage.getItem('bash13-code-' + SITE); } catch (e) {} if (saved) tryCode(saved, true); else render(); }
+</script>
+</body></html>
