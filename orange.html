@@ -7,7 +7,7 @@
   color-scheme:dark;
   --bg:#1b1530; --panel:#271f45; --panel2:#33295a; --line:#4a3f78;
   --ink:#f6f1ff; --muted:#b3a9d6; --gold:#ffd166; --ok:#7ae582; --bad:#ff7b7b;
-  --teal:#4da3ff; --red:#ff4d6d; --orange:#ff9f1c; --team:var(--gold); --on-team:#1b1530;
+  --teal:#4da3ff; --red:#3ddc84; --orange:#ff9f1c; --team:var(--gold); --on-team:#1b1530;
   --cloud:#ffffff; --cloud2:#e6defa; --cloud3:#cfc3ee;
   --display:"Bowlby One","Arial Black",Impact,sans-serif;
   --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -36,7 +36,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 button:disabled{opacity:.45;cursor:not-allowed}
 input,select,textarea{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
 textarea{width:100%;min-height:80px;resize:vertical}
-input.code{font-family:var(--display);font-size:30px;letter-spacing:.3em;text-transform:uppercase;width:7.2em;text-align:center}
+input.code{font-family:var(--display);font-size:30px;letter-spacing:.14em;text-transform:uppercase;width:8.6em;max-width:100%;text-align:center}
 .head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .ribbon{font-family:var(--display);background:var(--team);color:var(--on-team);padding:8px 16px;border-radius:999px;font-size:17px}
 .art{display:block;width:100%;height:auto}
@@ -140,13 +140,13 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "orange";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "8orV2eRLU0AEYIvqE+/au1Hhse4D49INVPwkTsNyoTZl9JXYyb6y4K6Eeugg5yBXWNNgqSsoInw5d+27xovRBECbpXyvRaKT3/tO6cBKxYy5ezxI0xSfFwfztiOsYfZrdfJqB1n4n+KrNFIPQOa+Yp58ZJuOafUOKP+VSRX4K+gHcq8QMN+9tTnNuGRk4DZkj8R/OJGVP8M88e5BDZYQj/SJCxCTEpP5";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "xHsnYqOZMUhNqO6sUUaH/UwoluubMoHyr2Tr+mYcKXParYbUBdGAxldso0ByFHiHdgKzAcIPEDEG+Y/DPDXRGz2guwUSGaaTJhZdDpwoBUpirVl8Lv8uAwQavW09u3H7AwXS/+Xw0DEVMABQdJIgUwoGpDiiCnyBLqrirgr5OWWBu5EAMgx7MlZvGN/al1hV6mryQ/ZCvKz6Q3rz8QEChpUghhuTHyyivzmkbVfX0/Dfy/3r2aGKYUEyt1X/eIcLQw==";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
 const TEAMS = {
   teal:   { name:'Team Blue',   color:'var(--teal)',   kind:'room',   plural:'Rooms',  kindQ:'WHERE', deck:['R1','R2','R3','R4','R5'] },
-  red:    { name:'Team Red',    color:'var(--red)',    kind:'person', plural:'People', kindQ:'WHO',   deck:['P1','P2','P3','P4','P5'] },
+  red:    { name:'Team Green',    color:'var(--red)',    kind:'person', plural:'People', kindQ:'WHO',   deck:['P1','P2','P3','P4','P5'] },
   orange: { name:'Team Orange', color:'var(--orange)', kind:'thing',  plural:'Things', kindQ:'WHAT',  deck:['T1','T2','T3','T4','T5','T6'] },
 };
 const NAMES = {
@@ -356,7 +356,7 @@ function stepAnnounce(){
 function clueRow(c){ return `<div class="clue">${art(c.card)}<span>${esc(clueText(c))}</span></div>`; }
 function stepCode(n){
   const s = load(), t = TEAMS[ID];
-  const intro = n === 4 ? ['Scavenger hunt', 'Finish the hunt to win a code word.']
+  const intro = n === 4 ? ['Scavenger hunt', `${t.book ? `Your book is <b>${esc(t.book)}</b>. ` : ''}Finish the hunt to win a code word.`]
     : n === 9 ? [esc(STEPS[9]), `Tell a 1 to 2 minute story about ${NAME ? esc(NAME) : 'the birthday girl'} to win your last code word.`]
     : [esc(STEPS[n]), 'Play the game to win a code word.'];
   const w = s.stepWord[n];
@@ -365,7 +365,7 @@ function stepCode(n){
   <form class="panel" data-form="word">
     <h2>${intro[0]}</h2>
     ${w ? `<p class="msg ok">Done. Code word ${w}.</p>${mine.map(clueRow).join('')}`
-        : `<p>${intro[1]}</p><div class="row"><input id="word-code" class="code" autocomplete="off" autocapitalize="characters" maxlength="3" aria-label="Three-letter code word"><button class="primary">Unlock</button></div>`}
+        : `<p>${intro[1]}</p><div class="row"><input id="word-code" class="code" autocomplete="off" autocapitalize="characters" maxlength="10" aria-label="Code word"><button class="primary">Unlock</button></div>`}
     ${flash()}
   </form>`;
 }
@@ -411,7 +411,7 @@ function hostPage(){
   </table></div></div>
   <div class="panel"><h2>Code words to hand out</h2><div class="scroll"><table>
     <tr><th>Team</th><th>Hunt (2 clues)</th><th>Games (1 clue each)</th><th>Story</th></tr>
-    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${t.hunt}</td><td>${t.games.map((g, i) => `${esc(STEPS[5 + i])}: <b>${g}</b>`).join('<br>')}</td><td>${t.story} (${codeValue(id, t.story)} clues)</td></tr>`; }).join('')}
+    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td><b>${t.hunt}</b>${t.book ? `<br>Book: ${esc(t.book)}` : ''}</td><td>${t.games.map((g, i) => `${esc(STEPS[5 + i])}: <b>${g}</b>`).join('<br>')}</td><td>${t.story} (${codeValue(id, t.story)} clues)</td></tr>`; }).join('')}
   </table></div></div>
   <div class="panel"><h2>Who holds what</h2><div class="scroll"><table>
     <tr><th>Team</th>${[1,2,3,4,5,6].map(n => `<th>#${n}</th>`).join('')}</tr>
@@ -504,7 +504,7 @@ app.addEventListener('submit', e => {
   }
   if (f === 'word') {
     const w = norm(document.getElementById('word-code').value), v = codeValue(ID, w);
-    if (!w) view.flash = { k:'bad', t:'Type your three-letter code word first.' };
+    if (!w) view.flash = { k:'bad', t:'Type your code word first.' };
     else if (s.words.includes(w)) view.flash = { k:'bad', t:`${w} has already been used.` };
     else if (v) {
       const before = unlocked().length;
