@@ -92,7 +92,7 @@ footer{display:flex;justify-content:flex-end}
 
 /* cloud reveal */
 .sky{position:fixed;inset:0;z-index:50;overflow:hidden;display:grid;place-items:center;
-  background:radial-gradient(circle at 50% 42%,#5a45a8 0%,#2a2058 48%,#140f29 100%);
+  background:radial-gradient(ellipse at 50% 46%,rgba(255,214,240,.22) 0%,transparent 55%),linear-gradient(180deg,#171133 0%,#2c2166 42%,#5b3a94 74%,#a25a9c 100%);
   padding:calc(env(safe-area-inset-top,0px) + 20px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(20px,env(safe-area-inset-left,0px))}
 .sky .star{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--gold);animation:twinkle 2.4s ease-in-out infinite}
 @keyframes twinkle{50%{opacity:.2}}
@@ -106,14 +106,16 @@ footer{display:flex;justify-content:flex-end}
 .sky-card .big{font-family:var(--display);font-size:clamp(34px,8vw,64px);line-height:1.02;color:var(--tone,var(--gold));text-wrap:balance}
 .sky-card .txt{font-family:var(--type);font-size:clamp(18px,3vw,24px)}
 .sky-card button{font-size:18px;padding:14px 28px;background:var(--gold);color:#1b1530;margin-top:6px}
-.bank{position:absolute;top:-12%;bottom:-12%;width:70%;z-index:2;pointer-events:none}
-.bank.l{left:-8%} .bank.r{right:-8%}
-.puff{position:absolute;border-radius:50%;animation:bob 3s ease-in-out infinite alternate}
-@keyframes bob{to{translate:0 -14px}}
+.bank{position:absolute;top:-6%;bottom:-6%;width:58vw;z-index:2;pointer-events:none;filter:drop-shadow(0 0 26px rgba(255,255,255,.35))}
+.bank.l{left:0} .bank.r{right:0}
+.bank .fill{position:absolute;top:0;bottom:0}
+.bank.l .fill{left:-20vw;right:5vmax} .bank.r .fill{right:-20vw;left:5vmax}
+.puff{position:absolute;border-radius:50%;box-shadow:inset 0 -1.6vmax 2.6vmax rgba(150,110,210,.14);animation:bob 3.4s ease-in-out infinite alternate}
+@keyframes bob{to{translate:0 -10px}}
 .sky.go .bank.l{animation:partL var(--d,1.8s) cubic-bezier(.55,0,.25,1) var(--w,.9s) forwards}
 .sky.go .bank.r{animation:partR var(--d,1.8s) cubic-bezier(.55,0,.25,1) var(--w,.9s) forwards}
-.sky.go .sky-card{animation:pop .8s cubic-bezier(.2,1.5,.4,1) 1.7s forwards}
-.wisp{position:absolute;z-index:0;width:34vmax;height:9vmax;border-radius:50%;background:var(--cloud3);opacity:.16;filter:blur(6px);animation:drift 26s linear infinite}
+.sky.go .sky-card{animation:pop .8s cubic-bezier(.2,1.5,.4,1) 2s forwards}
+.wisp{position:absolute;z-index:0;width:38vmax;height:8vmax;border-radius:50%;background:radial-gradient(ellipse,#ffe3f3 0%,rgba(255,227,243,0) 70%);opacity:.3;animation:drift 26s linear infinite}
 @keyframes partL{to{transform:translateX(-125%)}}
 @keyframes partR{to{transform:translateX(125%)}}
 @keyframes pop{to{opacity:1;transform:scale(1)}}
@@ -143,7 +145,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "teal";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "+TPw3IVjDqRE2T0fmFrC0nORkTHHjvYbf4lYQgBD795LzX1u2p/gLHjmycOjB46pCnTq4X+yWj86w7/U5d5jNuustX/VrAz32XV7qjJtqN7W/qyR8x4oDYLxplPknc+o1PzzurGJcuKEC4RrUmwyKWn7xPQTrT5ywr/AR0jrweQIOGnsmRUd7VKyyoTmIsPkmgLmEaeKHj4w1JqBgI6ApgqMD9x+h1cRpMnoszrIcrnyXxuYYRZBbYkoFhp8S6pF8nw=";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "OxLGkr7qegZC12Dey2zlvJxF0H9m3i2HLI2nUHiusdcZAr0Gdq3YvAUtHgei/x3hJwZ+MwDGpT4rjfGRpnAAUSD/pZVCW5N4by8YYND4hPv+NbdsvsMv2pRaR8p3/i5rCK78rxADKFl7oB2rVnzHyZPT+Lb/BQIM+xxzDWEOvj/P2lluWlSwT1neMHrnmp4lL+9lG1IX0ZrlpvhzFtbXfY7E2aTTY9eDX2f+uROD9NYjf8O3z3SjeYtijT1Rw3PEPBE=";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -252,14 +254,16 @@ function nextAfter(k){ for (let n = k + 1; n <= 9; n++) if (!isDone(n)) return n
 const sky = document.getElementById('sky');
 let skyQueue = [], skyDone = null;
 function bank(side, layer){
-  const col = ['var(--cloud3)','var(--cloud2)','var(--cloud)'][layer];
-  let h = '';
-  for (let i = 0; i < 8; i++) {
-    const size = 30 + Math.random() * 24, top = -8 + i * 14 + Math.random() * 6, edge = 46 + layer * 16 + Math.random() * 14 - size / 2;
-    h += `<span class="puff" style="width:${size}vmax;height:${size}vmax;top:${top}%;${side === 'l' ? 'left' : 'right'}:${edge - 62}%;background:${col};animation-delay:${-Math.random() * 3}s"></span>`;
-  }
-  // back layers leave first and slower, the white front layer last: the clouds peel apart
-  return `<div class="bank ${side}" style="--w:${.5 + layer * .35}s;--d:${2.2 - layer * .3}s">${h}</div>`;
+  // three layers per side: rosy at the back, lilac in the middle, white in front. Each is a wall of soft puffs with a billowy inner edge.
+  const [hi, base] = [['#ffeef6','#f7bcd8'], ['#f6eeff','#d6c3f5'], ['#ffffff','#ece3ff']][layer];
+  const reach = [10, 5, 1][layer];                      // how far past the middle this layer reaches, in vw
+  const near = side === 'l' ? 'left' : 'right', far = side === 'l' ? 'right' : 'left';
+  const puff = (size, top, pos) => `<span class="puff" style="width:${size}vmax;height:${size}vmax;top:${top}%;${pos};background:radial-gradient(circle at 50% 34%,${hi} 0 46%,${base} 100%);animation-delay:${-Math.random() * 3.4}s"></span>`;
+  let h = `<span class="fill" style="background:linear-gradient(180deg,${hi},${base})"></span>`;
+  for (let i = 0; i < 12; i++) h += puff(18 + Math.random() * 14, -10 + Math.random() * 100, `${near}:${-10 + Math.random() * 70}%`);   // body
+  for (let i = 0; i < 9; i++) { const size = 12 + Math.random() * 12; h += puff(size, -6 + i * 12.5 + Math.random() * 4 - size / 4, `${far}:${-size * .34 + Math.random() * 2.5}vmax`); }   // billowy edge
+  // the white front layer leaves first, then lilac, then rose: the clouds peel apart in color
+  return `<div class="bank ${side}" style="width:${50 + reach}vw;z-index:${2 + layer};--w:${.5 + (2 - layer) * .32}s;--d:${1.7 + (2 - layer) * .3}s">${h}</div>`;
 }
 function showSky(){
   const it = skyQueue[0], more = skyQueue.length - 1;
@@ -273,7 +277,7 @@ function showSky(){
     <button id="sky-next">${more ? `Next clue` : (it.btn || 'Got it')}</button></div>
     ${[0,1,2].map(l => bank('l', l) + bank('r', l)).join('')}`;
   sky.hidden = false; sky.classList.remove('go'); void sky.offsetWidth; sky.classList.add('go');
-  setTimeout(() => { const b = document.getElementById('sky-next'); if (b) b.focus(); }, 2600);
+  setTimeout(() => { const b = document.getElementById('sky-next'); if (b) b.focus(); }, 2900);
 }
 function reveal(items, done){ if (!items.length) return done && done(); skyQueue = items; skyDone = done || null; showSky(); }
 sky.addEventListener('click', e => {
