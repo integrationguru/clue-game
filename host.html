@@ -115,13 +115,11 @@ footer{display:flex;justify-content:flex-end}
 .sky.go .bank.l{animation:partL var(--d,1.8s) cubic-bezier(.55,0,.25,1) var(--w,.9s) forwards}
 .sky.go .bank.r{animation:partR var(--d,1.8s) cubic-bezier(.55,0,.25,1) var(--w,.9s) forwards}
 .sky.go .sky-card{animation:pop .8s cubic-bezier(.2,1.5,.4,1) 2s forwards}
-.wisp{position:absolute;z-index:0;width:38vmax;height:8vmax;border-radius:50%;background:radial-gradient(ellipse,#ffe3f3 0%,rgba(255,227,243,0) 70%);opacity:.3;animation:drift 26s linear infinite}
 @keyframes partL{to{transform:translateX(-125%)}}
 @keyframes partR{to{transform:translateX(125%)}}
 @keyframes pop{to{opacity:1;transform:scale(1)}}
-@keyframes drift{from{transform:translateX(-60vw)}to{transform:translateX(120vw)}}
 @media (prefers-reduced-motion:reduce){
-  .bank,.wisp{display:none}
+  .bank{display:none}
   .sky.go .sky-card{animation:pop .01s linear .2s forwards}
   .next .st .dot,.sky .star{animation:none}
 }
@@ -145,7 +143,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "host";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "fJ3cr6pvsbebs4FRZwU0HBKejTB7XzxwY3o6XaCWyHlpAzHAqb0nu2UqsXBnloI5DVihnfHl8ZIgV24qoG6nAf73QVZ3pzkLk4t0eKoSQDTJN7BjqhQWn7WfV2BF1IMqVgc9/ZyWsYjKqOOtrhj4df/bVoyTOKpMueBkViHdN/HyVCy63jF7Lir/wqlfGUP6BEhcoO6EAiaUW2xnfgBbahnEJr0G+NtfgdFR+v+H48ggKAOjmCOVuGoNwSQQuPOizC9uONL/RcXxne86jdBCkTpfdMFlyeLhcqrwghN90v50iP4v7c27WMGeljy7Da+A/WfGEzc8SNCcw1vd/OUfW7Gy+aNaMJ356qiHO8kQmAh6iZBv6Zmp7VE7p3mH3E6gALSvVsCdYb0AU7Dqkt8M8lMGd002vtASfyKbV92F3a4V7LFuOSkbT0Lq+QJcmEwxn6Ac/AttptRzxc5QFn3nhTZBigDXssaRt6Oam//mGcbL8lLm/mc+OjWEKYePTuAY4oYf6lxrJEnEnw5HTE5YTHD7PnR9ewxycA3AmWaVYLI2T91C8sLYaCqnbs7yB1OtH1Ec3FNAHS3XhpI8fwrwgF1QAmAN4gB85zPx6LcjjxgcSmiucpSU3XPyP/evk5rXmXDgYDqdCuWlTwgksypmUdFABgXYUNDJ/16aG3oiRZvd49+WsLBOUOwvd/LnXSk=";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "3T3dGH+ymABX6jwY8CdQ5On/rSYe+BQhZkPSkyJUsOusBgzLfpjpOTqQ3XL1XOfqRoUpCzsI5v6PkGG2cFNYH2/Osoc3OkQWb1ofyId2A17qnUyc1DfZ79n6HQ4QH9LzZFcLQWB/iJSPS4JhjYqfbQGVQf9rurVtO0f2IYxWf4CljA04JSCQLGRtw6KPrYjYO7JgzhYVpAWQQQodYBHGQL7ZyZq3yqSIngQEy8MgxRQjHPMml1wBq7bmHrbymL7O9jjO7hu8y/wQWN2Jc4zWf06/ebAOIGjOwCJ9dqrAbg+btRB1wIcQ8SRxh+62a8rGiixAB5ai82CVrmhi+PlOc3pOx7AviRJrwdwQgKiYPXVcVQC1Mhm0OUL8qYrPFgRbxmWx8oDdfAITp7dbE9wvKalvMzAec4w8DL9NuAAVpgyc0kImndtdHhrzRhBKWmsN1G8li/y/9Ygq+QgZsFA6NHAHjKh6Hzohd2dol8dD5ubc7iRvxO2DAbdbHuC0q8EtxV3LzX80/bfQjY2zgUTfRAMPWODAJRqtA4Zmxm3towzKmxEkNmWwKBbM+8QJIMV31nAslKUR7v0PdEjfJ1xai98ekOTYmeeshqzn0pn6ZfQkLGGcazWniaexSdG9/gfbA57HOXCQEmJGEG2H8QUU9e+DZJUDzQThko6MM8LKVncN+MuL+AP3OHV7PWnpJjU=";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, CODES = {}, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -269,7 +267,6 @@ function showSky(){
   const it = skyQueue[0], more = skyQueue.length - 1;
   let bg = '';
   for (let i = 0; i < 30; i++) bg += `<span class="star" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;scale:${.5 + Math.random()};animation-delay:${-Math.random() * 2.4}s"></span>`;
-  for (let i = 0; i < 4; i++) bg += `<span class="wisp" style="top:${8 + i * 24}%;animation-delay:${-i * 7}s;animation-duration:${22 + i * 5}s"></span>`;
   sky.innerHTML = `${bg}<div class="sky-card" style="--tone:${it.tone || 'var(--gold)'}">
     ${it.hi ? `<p class="hi">${esc(it.hi)}</p>` : ''}<p class="eyebrow">${esc(it.eyebrow)}</p>
     ${it.card ? `<div class="pic ${it.no ? 'no' : ''}">${art(it.card)}</div>` : ''}

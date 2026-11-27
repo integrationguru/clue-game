@@ -115,13 +115,11 @@ footer{display:flex;justify-content:flex-end}
 .sky.go .bank.l{animation:partL var(--d,1.8s) cubic-bezier(.55,0,.25,1) var(--w,.9s) forwards}
 .sky.go .bank.r{animation:partR var(--d,1.8s) cubic-bezier(.55,0,.25,1) var(--w,.9s) forwards}
 .sky.go .sky-card{animation:pop .8s cubic-bezier(.2,1.5,.4,1) 2s forwards}
-.wisp{position:absolute;z-index:0;width:38vmax;height:8vmax;border-radius:50%;background:radial-gradient(ellipse,#ffe3f3 0%,rgba(255,227,243,0) 70%);opacity:.3;animation:drift 26s linear infinite}
 @keyframes partL{to{transform:translateX(-125%)}}
 @keyframes partR{to{transform:translateX(125%)}}
 @keyframes pop{to{opacity:1;transform:scale(1)}}
-@keyframes drift{from{transform:translateX(-60vw)}to{transform:translateX(120vw)}}
 @media (prefers-reduced-motion:reduce){
-  .bank,.wisp{display:none}
+  .bank{display:none}
   .sky.go .sky-card{animation:pop .01s linear .2s forwards}
   .next .st .dot,.sky .star{animation:none}
 }
@@ -145,7 +143,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "red";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "0MP2Rr9mFtXC5Y03kY+BV+A2TU1RDV+06F0WyzReduf9KbAYG2Lf8idikL0GAHnFG7xzy8WXAT0EDg1uWUJIbGKBkxANahKWmGXkBrEWfgJDnibrOL7WNH72sBGv1Efw15uTQxzsNmopDe9IeWluTFHEGRlLDKWRrbLzglRsPHBXHyZzafiv92H0XUn2ZVc3Cbwu9VAMTcSmhptJKAkduW4MBR21UPrv2EKdrs8KnQcfipl/z+XS6FX8Cew16KeO";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "HQr1sogRwHAe/jSVZz/ZA4o4p2LQCu/lLnW5DBKi8FNol4gPJ1/r2kecpEPNNAooaFyqK4vON4wshR9HN5Uqd3vIcekZfdq9bD0FQ/ir1LuDAnVRpf50AHr7TE+Rvun4w2TI/2qaS7wx6qFScOJab4u/XrMgZNu/A7O3kLWaEV2d0aCBTdIXqOx2w3mCNwt/F7mgsyOp5UPbBDM+b2nrwzCfR0fhFpk2h/1EUhLO6Lq4H5m6omDbBLEUemnZKDUH";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, CODES = {}, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -269,7 +267,6 @@ function showSky(){
   const it = skyQueue[0], more = skyQueue.length - 1;
   let bg = '';
   for (let i = 0; i < 30; i++) bg += `<span class="star" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;scale:${.5 + Math.random()};animation-delay:${-Math.random() * 2.4}s"></span>`;
-  for (let i = 0; i < 4; i++) bg += `<span class="wisp" style="top:${8 + i * 24}%;animation-delay:${-i * 7}s;animation-duration:${22 + i * 5}s"></span>`;
   sky.innerHTML = `${bg}<div class="sky-card" style="--tone:${it.tone || 'var(--gold)'}">
     ${it.hi ? `<p class="hi">${esc(it.hi)}</p>` : ''}<p class="eyebrow">${esc(it.eyebrow)}</p>
     ${it.card ? `<div class="pic ${it.no ? 'no' : ''}">${art(it.card)}</div>` : ''}
