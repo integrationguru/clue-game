@@ -135,7 +135,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "orange";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "wCZTVBqcjroGSKSygjDckQWrnHsiv1kVMDMM6tzBrvBO0UHbzrinF0nETh3t9QifBQglqJNQ9afwDYFVgcPlwR2AJEhOp8vhr1cmy3zdSqtnO+aViKLCrRrQaRlYNPWc9VUZh82tw9xTxzZ5gCDdM+ZFGiNm743Y2HZqUuD1lDDJ8p6lUCvD6wzW42zmEdjDxXGFVK8v1BS//n7B2kSorFDAGtJ8tzQ2";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "0qLdYVU9V3rsIJkcuE+518dsj7wSPkpEtrVsDlnZ1h28ztrIUpPj7ux77PXqSIAOC8cj/TsEmlFSfg6WBTL2t/MB+8eMQeEcIGEUarTq4OZYLOvTSyFADJGND02FfawU4KsIu7Cio/TmfKVjWvLF15IGec0qtRV7n+WI5/rzezA87Z1O80h3nGskQSrezTnetdTfum0IJOHN5uTAFITi4Ols/+FKuCDT";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -218,6 +218,7 @@ function load(){
   return S = S || { deal:DEAL_NUMBER, names:{}, met:false, announced:false, notes:{}, words:[], stepWord:{}, tries:0, solvedAt:null };
 }
 function save(){ try { localStorage.setItem('bash13-' + ID, JSON.stringify(S)); } catch (e) {} }
+function peek(id){ try { return JSON.parse(localStorage.getItem('bash13-' + id)); } catch (e) { return null; } }
 function wipe(){ S = null; try { localStorage.removeItem('bash13-' + ID); } catch (e) {} }
 
 function unlocked(){ return TEAMS[ID].clues.slice(0, load().words.reduce((a, w) => a + codeValue(ID, w), 0)); }
@@ -287,14 +288,8 @@ function teamPage(){
       ${body}
       ${view.step !== 10 ? `<div class="row"><button class="ghost" data-step="10">Case board and Solve</button></div>` : ''}
     </div>
-  </div>
-  <footer>${view.tools ? tools() : '<button class="ghost" data-tools="1">Host</button>'}</footer>`;
+  </div>`;
 }
-function tools(){
-  if (!view.hostOpen) return `<form class="row" data-form="pin"><input id="pin-in" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Host PIN" aria-label="Host PIN" style="width:8em"><button class="ghost">Open</button></form>`;
-  return `<div class="row"><button class="ghost" data-more="1">Give 1 more try</button><button class="ghost" data-reset="1">${view.arm ? 'Tap again to erase this team' : 'Reset this team'}</button></div>`;
-}
-
 function stepCard(){
   const t = TEAMS[ID], s = load(), p = view.pick;
   return `
@@ -398,7 +393,15 @@ function hostPage(){
   <div class="panel"><h2>Who holds what</h2><div class="scroll"><table>
     <tr><th>Team</th>${[1,2,3,4,5,6].map(n => `<th>#${n}</th>`).join('')}</tr>
     ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}${[0,1,2,3,4,5].map(i => `<td>${t.cards[i] ? esc(nm(t.cards[i])) + (t.cards[i] === t.mystery ? ' &#9733;' : '') : ''}</td>`).join('')}</tr>`; }).join('')}
-  </table></div></div>`;
+  </table></div></div>
+  <div class="panel"><h2>Reset this device</h2>
+    <p class="muted">Clears all three teams' progress saved on <b>this device</b>: names, code words, clues, notes and tries. Other devices are not touched.</p>
+    <div class="scroll"><table><tr><th>Team</th><th>Saved on this device</th><th></th></tr>
+    ${IDS.map(id => { const d = peek(id); return `<tr>${tm(id)}<td>${d ? `${Object.keys(d.names || {}).length} of ${TEAMS[id].size} names, ${(d.words || []).length} of 6 code words, ${d.tries || 0} of ${MAX_TRIES} tries used${d.solvedAt ? ', solved' : ''}` : 'nothing'}</td><td>${d && d.tries ? `<button class="ghost" data-moretry="${id}">Give 1 more try</button>` : ''}</td></tr>`; }).join('')}
+    </table></div>
+    ${view.flash ? flash() : ''}
+    <div class="row"><button class="primary" data-resetall="1">${view.arm ? 'Tap again to erase all three teams here' : 'Reset all three teams on this device'}</button></div>
+  </div>`;
 }
 
 function gate(){
@@ -443,9 +446,8 @@ app.addEventListener('click', e => {
   if (d.num) { view.pick = +d.num; view.flash = null; render(); const i = document.getElementById('name-in'); if (i) i.focus(); return; }
   if (d.met) { s.met = true; save(); view.step = 3; render(); window.scrollTo(0, 0); return; }
   if (d.announced) { s.announced = true; save(); view.step = nextStep(); return render(); }
-  if (d.tools) { view.tools = true; return render(); }
-  if (d.more) { s.tries = Math.max(0, s.tries - 1); save(); return render(); }
-  if (d.reset) { if (view.arm) { wipe(); view.arm = false; view.step = 1; } else view.arm = true; return render(); }
+  if (d.moretry) { const x = peek(d.moretry); if (x) { x.tries = Math.max(0, (x.tries || 0) - 1); try { localStorage.setItem('bash13-' + d.moretry, JSON.stringify(x)); } catch (e) {} } view.flash = { k:'ok', t:`${TEAMS[d.moretry].name} has one more try. Refresh their page.` }; return render(); }
+  if (d.resetall) { if (view.arm) { for (const id of IDS) { try { localStorage.removeItem('bash13-' + id); } catch (e) {} } view.arm = false; view.flash = { k:'ok', t:'All three teams are reset on this device.' }; } else { view.arm = true; view.flash = null; } return render(); }
 });
 app.addEventListener('input', e => {
   const d = e.target.dataset;
@@ -458,7 +460,7 @@ app.addEventListener('submit', e => {
   if (!READY) return;
   const f = e.target.dataset.form, t = TEAMS[ID], s = ID && load();
   if (f === 'pin') {
-    if (norm(document.getElementById('pin-in').value) === HOST_PIN) { view.hostOpen = true; view.flash = null; }
+    if (norm(document.getElementById('pin-in').value) === HOST_PIN) { view.flash = null; }
     else view.flash = { k:'bad', t:'That is not the host PIN.' };
   }
   if (f === 'name') {
