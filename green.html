@@ -145,7 +145,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "red";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "PHLqg1IKDqOwyD4swTovl5qkf9vM6QRyaPM4EBhr7ZaDQf63HBuRJ0HRryHRPnGlfnt1iZCIJQlJuFrI54E42B7HO2c1gqUZW0IVT1xciX3O1cGUImeC+dKyDgvKkfoTE+yXDM5jW8JMnZzUiVM5KP8WwVGHaNbtjK5LkWA4Z0UknpFJDB7YvGXv2zzIlHaSU6ip8VWF/zk5Br/YMzwBQzEKmZeQoEW8XX/oWbUBQmjo+YdGpAR309vwpx8L4YAD";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "CKTUhA5SQUkonYzxG41AsuTsvJKTtVA1E2PaRdFd6KYgVo/S28G6n/Z4pSwTuM2MgsqnV2padVYNt/yIRCx9w64OcVBAJBAaEIXFBbv34vd730KJhDcJ2TLDbd0E59fy31kN80agzwY8ggDURSqU9l4ZOv/ek78F/JyGST/FNexNx5yVvv8SIJu9/xvW1rloQpyhPHAZF0Fer02LHVVf3xoVL3FeHAgyWE9oUuXbaNRyf+hkE10gmMrFCZICf7Zk";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, CODES = {}, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -159,7 +159,8 @@ const NAMES = {
   P1:'Lady Lavender', P2:'Captain Cobalt', P3:'Madame Marigold', P4:'Professor Pistachio', P5:'Baroness Blush',
   T1:'Candlestick', T2:'Golden Key', T3:'Magnifying Glass', T4:'Pocket Watch', T5:'Music Box', T6:'Teacup',
 };
-const STEPS = [null,'Get your card','Team meeting','Truths and lies','Scavenger hunt','States & Capitals','Hoo-la-hoop','Toy Story','Train of Thought','Birthday story'];
+const STEPS = [null,'Get your card','Team meeting','Truths and lies','Birthday story','Scavenger hunt','States & Capitals','Hoo-la-hoop','Toy Story','Train of Thought'];
+const STORY = 4, HUNT = 5, GAME1 = 6;   // step numbers: story, then the hunt, then the four games (played in any order)
 /* ================================================================== */
 
 /* ---------- card pictures ---------- */
@@ -224,8 +225,8 @@ let S = null;
 function load(){
   if (S) return S;
   try { S = JSON.parse(localStorage.getItem('bash13-' + ID)); } catch (e) {}
-  if (S && S.deal !== DEAL_NUMBER) S = null;
-  return S = S || { deal:DEAL_NUMBER, names:{}, met:false, announced:false, notes:{}, words:[], stepWord:{}, tries:0, solvedAt:null };
+  if (S && (S.deal !== DEAL_NUMBER || S.v !== 3)) S = null;
+  return S = S || { deal:DEAL_NUMBER, v:3, names:{}, met:false, announced:false, notes:{}, words:[], stepWord:{}, tries:0, solvedAt:null };
 }
 function save(){ try { localStorage.setItem('bash13-' + ID, JSON.stringify(S)); } catch (e) {} }
 function peek(id){ try { return JSON.parse(localStorage.getItem('bash13-' + id)); } catch (e) { return null; } }
@@ -368,9 +369,9 @@ function stepAnnounce(){
 function clueRow(c){ return `<div class="clue">${art(c.card)}<span>${esc(clueText(c))}</span></div>`; }
 function stepCode(n){
   const s = load(), t = TEAMS[ID];
-  const intro = n === 4 ? ['Scavenger hunt', `${t.book ? `Your book is <b>${esc(t.book)}</b>. ` : ''}Finish the hunt to win a code word.`]
-    : n === 9 ? [esc(STEPS[9]), `Tell a 1 to 2 minute story about ${NAME ? esc(NAME) : 'the birthday girl'} to win your last code word.`]
-    : [esc(STEPS[n]), 'Play the game to win a code word.'];
+  const intro = n === HUNT ? ['Scavenger hunt', `${t.book ? `Your book is <b>${esc(t.book)}</b>. ` : ''}Finish the hunt to win a code word.`]
+    : n === STORY ? [esc(STEPS[STORY]), `Tell a 1 to 2 minute story about ${NAME ? esc(NAME) : 'the birthday girl'} to win a code word.`]
+    : [esc(STEPS[n]), 'Play the game to win a code word. The four games can be played in any order.'];
   const w = s.stepWord[n];
   const mine = w ? (() => { let at = 0; for (const x of s.words) { if (x === w) break; at += codeValue(ID, x); } return t.clues.slice(at, at + codeValue(ID, w)); })() : [];
   return `
@@ -422,8 +423,8 @@ function hostPage(){
     ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${esc((CODES[id] || {}).page || '')}</td><td><b>${esc((CODES[id] || {}).code || '')}</b></td><td>${esc(nm(t.mystery))}</td><td>#${t.cards.indexOf(t.mystery) + 1}</td></tr>`; }).join('')}
   </table></div></div>
   <div class="panel"><h2>Code words to hand out</h2><div class="scroll"><table>
-    <tr><th>Team</th><th>Hunt (2 clues)</th><th>Games (1 clue each)</th><th>Story</th></tr>
-    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td><b>${t.hunt}</b>${t.book ? `<br>Book: ${esc(t.book)}` : ''}</td><td>${t.games.map((g, i) => `${esc(STEPS[5 + i])}: <b>${g}</b>`).join('<br>')}</td><td>${t.story} (${codeValue(id, t.story)} clues)</td></tr>`; }).join('')}
+    <tr><th>Team</th><th>Story</th><th>Hunt (2 clues)</th><th>Games, any order (1 clue each)</th></tr>
+    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td><b>${t.story}</b> (${codeValue(id, t.story)} clues)</td><td><b>${t.hunt}</b>${t.book ? `<br>Book: ${esc(t.book)}` : ''}</td><td>${t.games.map((g, i) => `${esc(STEPS[GAME1 + i])}: <b>${g}</b>`).join('<br>')}</td></tr>`; }).join('')}
   </table></div></div>
   <div class="panel"><h2>Who holds what</h2><div class="scroll"><table>
     <tr><th>Team</th>${[1,2,3,4,5,6].map(n => `<th>#${n}</th>`).join('')}</tr>
@@ -459,7 +460,7 @@ async function tryCode(code, quiet){
   try {
     const sec = await unlock(norm(code));
     DEAL_NUMBER = sec.deal; HOST_PIN = sec.pin; CODES = sec.codes || {};
-    if (sec.name) { NAME = sec.name; STEPS[9] = NAME + '\u2019s story'; document.title = NAME + '\u2019s 13 Clue Birthday Bash'; }
+    if (sec.name) { NAME = sec.name; STEPS[STORY] = NAME + '\u2019s story'; document.title = NAME + '\u2019s 13 Clue Birthday Bash'; }
     for (const id in sec.words) Object.assign(TEAMS[id], sec.words[id]);
     deal(); READY = true; view.flash = null;
     try { localStorage.setItem('bash13-code-' + SITE, norm(code)); } catch (e) {}
@@ -521,7 +522,7 @@ app.addEventListener('submit', e => {
     else if (v) {
       const before = unlocked().length;
       // file the word under the step it belongs to: hunt = 4, story = 9, games fill 5 to 8
-      const n = w === t.hunt ? 4 : w === t.story ? 9 : 5 + t.games.indexOf(w);
+      const n = w === t.hunt ? HUNT : w === t.story ? STORY : GAME1 + t.games.indexOf(w);
       s.words.push(w); s.stepWord[n] = w; save(); view.flash = null; view.step = n;
       reveal(unlocked().slice(before).map((c, i) => ({ eyebrow:`Clue ${before + i + 1} of ${t.clues.length} \u00b7 cross this one off`, card:c.card, no:true, big:`Not ${TEAMS[c.team].kind === 'person' ? '' : 'the '}${nm(c.card)}`, text:`${who(c.team, c.num)} holds this card. It is not the mystery ${TEAMS[c.team].kind}, and she is not the mystery holder.`, tone:'var(--bad)', btn:'Crossed off' })), () => { view.step = nextAfter(n); render(); });
     }
