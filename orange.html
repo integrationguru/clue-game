@@ -141,7 +141,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "orange";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "d+u7yV5QuR4VDOJerpWqdYESCyDbwPhVljd1hS72BulsDsGfUuj/AI8/G6dwRlrkfdhzGJrRMqViTU3cIJ+K1aXQIgVaM8rf8ra0YK+9vFn9CeEK/NXuR+Ag5tlVXUgZ1bPt090Wly8XnG67ER5WUrGAZFVN9gsEpZCSFaUJHgi0TQUmoerY/jW4pwFsdrkDXvGs/aj63ns+duGmVCNVnRbWyK9JjK1N";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "pdhRoJ+SHWc+MUyop7ofX3g7j2lI7gjCgj+4WovRpULdMvnrxMJKcEGgX14E9aVSJtVfm9I2HJI9BIqLNaUo1SkytnVJ4hY9t3PVE92Ym367WTHW4/i2m+Jpss9A+kGnYy5+wegvNAFO91qXomojYxESh+K4mOcD7UHHzEoZgaPc2g+z+GDEOKXRITXy/Cvp73b/HzdLfUQd52Yu8rn9gqEzQfN0VQw1";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -198,10 +198,10 @@ function deal(){
     const all = rivals(id).flatMap(o => TEAMS[o].cards.map((c, i) => ({ team:o, num:i + 1, card:c })).filter(x => x.card !== TEAMS[o].mystery));
     TEAMS[id].clues = shuffle(all, r);
   }
-  // five ready-made statements per team: 2 true, 3 lies (the three liars swap cards with each other)
+  // one ready-made statement per girl: 2 true, the rest lies (the liars swap cards with each other)
   for (const id of IDS) {
-    const t = TEAMS[id], girls = shuffle(t.cards.map((c, i) => i + 1), r).slice(0, 5), liars = girls.slice(2);
-    t.stmts = shuffle(girls.map((num, k) => ({ num, truth:k < 2, card:k < 2 ? t.cards[num - 1] : t.cards[liars[(k - 2 + 1) % 3] - 1] })), r);
+    const t = TEAMS[id], girls = shuffle(t.cards.map((c, i) => i + 1), r), liars = girls.slice(2);   // one statement per girl
+    t.stmts = shuffle(girls.map((num, k) => ({ num, truth:k < 2, card:k < 2 ? t.cards[num - 1] : t.cards[liars[(k - 2 + 1) % liars.length] - 1] })), r);
   }
 }
 // How many clues each code word unlocks: hunt 2, each game 1, story takes whatever is left.
@@ -321,7 +321,7 @@ function stepMeet(){
   return `
   <div class="panel">
     <h2>Team meeting</h2>
-    <p>Tell your team which ${t.kind} you hold. Then learn your five statements: <b>2 are true and 3 are lies.</b> Soon you will read them to the other teams.</p>
+    <p>Tell your team which ${t.kind} you hold. Then learn your ${t.stmts.length} statements: <b>2 are true and ${t.stmts.length - 2} are lies.</b> Soon you will read them to the other teams.</p>
     ${t.stmts.map(st => `<div class="stmt"><span class="said">${esc(stmtText(st))}</span><span class="tag ${st.truth ? 't' : 'l'}">${st.truth ? 'True' : 'Lie'}</span></div>`).join('')}
     <p class="muted">Pick one speaker. Practise a straight face.</p>
     <div class="row"><button class="primary" data-met="1">We are ready</button></div>
