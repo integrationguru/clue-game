@@ -145,8 +145,8 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "host";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "YF4QjqH8Q/4r9ycwYsAjjEQ0EgbNQeF4fYAi/MlcOFy+e/Tzu0cz74GLSy7F/eaN608DzHA3zKjQyUL6i9HFARbZ+XqZTjfq8J1BCq8RMe70gCXd8J6D5sNy1oiEKxBMLTzmTvEEV3CJMVZQK4DjsW1Xiz6t+0ySKrYL8wt+lg1+lvIAyuxA1lAlC1PZ2GL5sCPWLXDrmJ7uGenAKpSg5vVYeCtFAvqtDH8VwHC0d6iZKnkhwtpbtXzYo75/DS6S4Fhq0jAxJswatBHSxckNcHLeG2JYhmbFqTPggTuw28s9g+8izutpEkP77LID63psKI0PdOgD0yHTxFc7YtPNvu0eCC7gGIHAsXpMvEShHlgSmqAYarZOgdndEtvIe0nhXUieqmLD2/VipvZRuHPj1lHpAG339GWoqgd00rEcIYCs3N5wtuB2CEoKCYWNXa4u1BsGfK3qLxhkE1dlRjCSxxwbOwuij1wwxIfwcr48D6ifK1nA+WW7UPqhoOOvpdR76r4O9dgroBMfwsPpz0F5aKJF8lUk7utOWGjsaY2D8jZLyLpUSzKfMenZvD2C5lW49eel7SEoZtdTXg48M0uLLzapPmI3ax4ILMF6/m3bHX5L4o7ZFPTv2DmxypYiVz5kSN587sjQUzbElXJRSBX0T2QKpkiWOkk6N0utvM5Pyg+QDGy4nkSM99yZrbwIgs0=";       // the deal number, code words and host PIN, encrypted with this page's access code
-let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, CODES = {}, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
+const LOCK = "xKuo5ViWcGyBhyClI6wJt883tOe1uPmpAowd4hDhPxIo1qaYFLPsGxClyieYQb3Py7EKb5p0v09GYwgkX4auQuZFeaXNQmjMRxdAZpEP5dxAHskeB/aD8XjA5jRfSEXN6AFYXyXZuCGsdJ4j4MFmEmNn6u6PWu6ly2FMXqnVNARSuWLeK7KszmBDswPNmfHuiXlNCIE5s95WM8wJlflE9fTnNNohZEpSVcZMiry/pJRSIL7fjCK0VSDwDgderc/RItAw4wm+2u5Fscs/ieEcmCvotB2+NaL8f/MtWgD2oE6Q0vqt7JslTrUO4fMJCC5KecLAcNns3IMN/ZAx6P2werbnffPosm3WLSalgLmQepghM4fEOgwhFirU5a2Nw2+y3ad5KtkbDlPSzqUqT6ztK6C+kOSTJ5megCg00M2Nwwo6ziG3GmbbJ6K3ZuYhR4sFR9JllRKzCqn4kpd5DG9Y3j5va9vpz6HSpJXiSiGB9SSI8viXoT+eWsMhbMxNpJjkJz8dbyWeQRApl91bMbh9TD02m9JV0z4ZH8lIfsnwJXM/YhiB6g26/cWfWhceeLWSK41Lr5F5JfCU1kpq6DxHqZvbomrG4LmA30AJo9SdjizJH3bz5YLJcLEmn/p9UqkyzjOe9NYvfyewGaRcP5L+Lv4igDZOOjRoiaxq2malUWjXc5kuM4mrMamojCC1Iaou+MR13KeXtG1uMC7Xu/V5/iglcl/oPRCUzfl1fciMlCu1XDKSr/XgZ+mxC5tATDzyLcdDe7YeiOJ8gK/bOpMVleZJHV4RI0TBtsQdOrXv4md5keu46zfcYX1s8bkHJh8nvX9PZaZ4ZnQTl9OMgcv/IEqu6TEBN7cco8inhtLIOsxmSNgMqsxIiDB6eyo2KrKmpqQYloWaf0CcsyHl3+Re0lX3SxIKJkITth4Ivup3pT2sWNgfzWpnMWUtwNQtiifURX6wVpp5lfb/+u/f4bgqI97rCXUbiHOCH6BDhA0DVhbzoilQkFtPLnFuPbIUuNm3LVDLUwN45QEI8jQwyu+NPCO/iL9u4pIVFp2pfzqzAiW58cRl5K5wVGJLUX0isYj++vXOPBO4LwALPk9RQl8GIyf/i5enp2lZHjD5qFtplDZG+CIItgatK9yO6kDKVlIizzaqRshar7K7gkVkvf0tVmL/gDuq/fnkCim0pgVd3FtORMGE3ADYT8Bf8TStjVPatp6KeYlNKbt7kiv4YpSMCgXL8S+Ph9nupTIWsKicFB3ELGbP6YaXyG6oJ469glOACNp9dH+IX2jSRwT/TevJ5ZwMoQ==";       // encrypted secrets. A team page holds one locked box per game size (16, 15 or 14 players); the passcode entered decides which one opens
+let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, CODES = {}, NAME = '', PLAYERS = 16, SIZES = null, VARIANTS = null;   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
 const TEAMS = {
@@ -198,7 +198,7 @@ function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 
 function shuffle(arr, r){ const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function deal(){
   const r = rng(DEAL_NUMBER);
-  for (const id of IDS) { const t = TEAMS[id]; t.size = t.deck.length; t.cards = shuffle(t.deck, r); t.mystery = t.deck[Math.floor(r() * t.deck.length)]; }
+  for (const id of IDS) { const t = TEAMS[id]; t.full = t.full || t.deck; t.deck = t.full.slice(0, (SIZES || {})[id] || t.full.length); t.size = t.deck.length; t.cards = shuffle(t.deck, r); t.mystery = t.deck[Math.floor(r() * t.deck.length)]; }
   for (const id of IDS) {
     const all = rivals(id).flatMap(o => TEAMS[o].cards.map((c, i) => ({ team:o, num:i + 1, card:c })).filter(x => x.card !== TEAMS[o].mystery));
     TEAMS[id].clues = shuffle(all, r);
@@ -225,8 +225,8 @@ let S = null;
 function load(){
   if (S) return S;
   try { S = JSON.parse(localStorage.getItem('bash13-' + ID)); } catch (e) {}
-  if (S && (S.deal !== DEAL_NUMBER || S.v !== 3)) S = null;
-  return S = S || { deal:DEAL_NUMBER, v:3, names:{}, met:false, announced:false, notes:{}, words:[], stepWord:{}, tries:0, solvedAt:null };
+  if (S && (S.deal !== DEAL_NUMBER || S.v !== 3 || (S.players || 16) !== PLAYERS)) S = null;
+  return S = S || { deal:DEAL_NUMBER, v:3, players:PLAYERS, names:{}, met:false, announced:false, notes:{}, words:[], stepWord:{}, tries:0, solvedAt:null };
 }
 function save(){ try { localStorage.setItem('bash13-' + ID, JSON.stringify(S)); } catch (e) {} }
 function peek(id){ try { return JSON.parse(localStorage.getItem('bash13-' + id)); } catch (e) { return null; } }
@@ -418,9 +418,13 @@ function hostPage(){
   const tm = id => `<td style="color:${TEAMS[id].color}"><b>${TEAMS[id].name}</b></td>`;
   return `
   <div class="head"><h1>${bash()}</h1><span class="ribbon">Host desk</span></div>
-  <div class="panel"><h2>Answers</h2><div class="scroll"><table>
-    <tr><th>Team</th><th>Page</th><th>Team passcode</th><th>Mystery card</th><th>Held by</th></tr>
-    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${esc((CODES[id] || {}).page || '')}</td><td><b>${esc((CODES[id] || {}).code || '')}</b></td><td>${esc(nm(t.mystery))}</td><td>#${t.cards.indexOf(t.mystery) + 1}</td></tr>`; }).join('')}
+  <div class="panel"><h2>How many players?</h2>
+    <p class="muted">Pick the game size. Each size has its own team passcodes and its own answers, so give every team the passcode shown for the size you choose.</p>
+    <div class="row">${(VARIANTS || []).map(v => `<button class="${v.players === PLAYERS ? 'primary' : ''}" data-players="${v.players}">${v.players} players<br><span style="font-weight:700;font-size:14px">${IDS.map(id => v.sizes[id]).join(' + ')}</span></button>`).join('')}</div>
+  </div>
+  <div class="panel"><h2>Answers for ${PLAYERS} players</h2><div class="scroll"><table>
+    <tr><th>Team</th><th>Girls</th><th>Page</th><th>Team passcode</th><th>Mystery card</th><th>Held by</th></tr>
+    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${t.size}</td><td>${esc((CODES[id] || {}).page || '')}</td><td><b>${esc((CODES[id] || {}).code || '')}</b></td><td>${esc(nm(t.mystery))}</td><td>#${t.cards.indexOf(t.mystery) + 1}</td></tr>`; }).join('')}
   </table></div></div>
   <div class="panel"><h2>Code words to hand out</h2><div class="scroll"><table>
     <tr><th>Team</th><th>Story</th><th>Hunt (2 clues)</th><th>Games, any order (1 clue each)</th></tr>
@@ -451,15 +455,23 @@ function gate(){
   </form>`;
 }
 async function unlock(code){
-  const raw = Uint8Array.from(atob(LOCK), c => c.charCodeAt(0));
   const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name:'PBKDF2', salt:raw.slice(0, 16), iterations:150000, hash:'SHA-256' }, km, { name:'AES-GCM', length:256 }, false, ['decrypt']);
-  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv:raw.slice(16, 28) }, key, raw.slice(28))));
+  for (const box of [].concat(LOCK)) {
+    try {
+      const raw = Uint8Array.from(atob(box), c => c.charCodeAt(0));
+      const key = await crypto.subtle.deriveKey({ name:'PBKDF2', salt:raw.slice(0, 16), iterations:150000, hash:'SHA-256' }, km, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+      return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv:raw.slice(16, 28) }, key, raw.slice(28))));
+    } catch (e) {}
+  }
+  throw new Error('wrong code');
 }
+function useVariant(v){ PLAYERS = v.players; SIZES = v.sizes; CODES = v.codes || {}; deal(); }
 async function tryCode(code, quiet){
   try {
     const sec = await unlock(norm(code));
     DEAL_NUMBER = sec.deal; HOST_PIN = sec.pin; CODES = sec.codes || {};
+    if (sec.variants) { VARIANTS = sec.variants; let want = 16; try { want = +localStorage.getItem('bash13-host-players') || 16; } catch (e) {} const v = VARIANTS.find(x => x.players === want) || VARIANTS[0]; PLAYERS = v.players; SIZES = v.sizes; CODES = v.codes; }
+    else { PLAYERS = sec.players || 16; SIZES = sec.sizes || null; }
     if (sec.name) { NAME = sec.name; STEPS[STORY] = NAME + '\u2019s story'; document.title = NAME + '\u2019s 13 Clue Birthday Bash'; }
     for (const id in sec.words) Object.assign(TEAMS[id], sec.words[id]);
     deal(); READY = true; view.flash = null;
@@ -483,6 +495,7 @@ app.addEventListener('click', e => {
   if (d.met) { s.met = true; save(); view.step = 3; render(); window.scrollTo(0, 0); return; }
   if (d.announced) { s.announced = true; save(); view.step = nextStep(); return render(); }
   if (d.moretry) { const x = peek(d.moretry); if (x) { x.tries = Math.max(0, (x.tries || 0) - 1); try { localStorage.setItem('bash13-' + d.moretry, JSON.stringify(x)); } catch (e) {} } view.flash = { k:'ok', t:`${TEAMS[d.moretry].name} has one more try. Refresh their page.` }; return render(); }
+  if (d.players) { const v = VARIANTS.find(x => x.players === +d.players); useVariant(v); try { localStorage.setItem('bash13-host-players', v.players); } catch (e) {} view.flash = null; return render(); }
   if (d.resetall) { if (view.arm) { for (const id of IDS) { try { localStorage.removeItem('bash13-' + id); } catch (e) {} } view.arm = false; view.flash = { k:'ok', t:'All three teams are reset on this device.' }; } else { view.arm = true; view.flash = null; } return render(); }
 });
 app.addEventListener('input', e => {
