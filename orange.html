@@ -80,8 +80,8 @@ input.code{font-family:var(--display);font-size:30px;letter-spacing:.3em;text-tr
 .tag{font-weight:800;text-align:center;border-radius:8px;padding:6px 0}
 .tag.t{background:var(--ok);color:#12301a}
 .tag.l{background:var(--bad);color:#3a1010}
-.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
-.roster input{width:100%;padding:8px 10px}
+.saidrow{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1.4fr) 58px;gap:8px;align-items:center}
+.saidrow input,.saidrow select{width:100%;padding:9px 10px}
 .said{font-family:var(--type);background:var(--bg);border-left:5px solid var(--team);border-radius:8px;padding:10px 14px}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -128,6 +128,10 @@ footer{display:flex;justify-content:flex-end}
   .st .lbl{display:none}
   .st .dot{width:42px;height:42px;font-size:17px}
   .pair{grid-template-columns:1fr}
+  .saidrow{grid-template-columns:30px minmax(0,1fr) 52px}
+  .saidrow input{grid-column:2}
+  .saidrow select{grid-column:2}
+  .saidrow .tag{grid-row:1;grid-column:3}
 }
 </style>
 
@@ -137,7 +141,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "orange";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "J093t5r6JbjcDZ3mg/1IwaAzv30I8hgJY4VOmjfhfF7XGVPbDaiKMv77JzZm5eOkV9Ii7r5O8cwVCc9j1xA9i34sePm0SQA+RLSd0nmFCoUYgru1iFz3u2NPjjSGvZ7pgithUJ+1Rabv6bLrWosapfmiQRuc/Bdi4HGxdisVrF3nFowMg7yHTc7kgvdU0raRP6uVRucf+xRxVUMb/+3oemvFwCoiwfwX";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "d+u7yV5QuR4VDOJerpWqdYESCyDbwPhVljd1hS72BulsDsGfUuj/AI8/G6dwRlrkfdhzGJrRMqViTU3cIJ+K1aXQIgVaM8rf8ra0YK+9vFn9CeEK/NXuR+Ag5tlVXUgZ1bPt090Wly8XnG67ER5WUrGAZFVN9gsEpZCSFaUJHgi0TQUmoerY/jW4pwFsdrkDXvGs/aj63ns+duGmVCNVnRbWyK9JjK1N";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -334,10 +338,13 @@ function stepAnnounce(){
   </div>
   <div class="panel">
     <h2>What they said</h2>
-    <p class="muted">Write each detective's nickname next to her number, and jot down what her team said. Your clues will show which were lies.</p>
-    ${rivals(ID).map(r => `<div class="stack"><h3 style="color:${TEAMS[r].color}">${TEAMS[r].name}</h3>
-      <div class="roster">${TEAMS[r].cards.map((c, i) => `<label class="field">#${i + 1}<input id="nick-${r}-${i + 1}" data-rteam="${r}" data-rnum="${i + 1}" maxlength="14" autocomplete="off" placeholder="nickname" value="${esc(nick(r, i + 1))}"></label>`).join('')}</div>
-      <textarea id="note-${r}" data-note="${r}" aria-label="${TEAMS[r].name} statements" placeholder="What they said">${esc(s.notes[r] || '')}</textarea></div>`).join('')}
+    <p class="muted">For each number, pick the card her team said she holds. Nicknames are optional. Later, your clues will mark each statement True or Lie.</p>
+    ${rivals(ID).map(r => { const t = TEAMS[r], got = unlocked(), said = (s.said || {})[r] || {}; return `<div class="stack"><h3 style="color:${t.color}">${t.name} said&hellip;</h3>
+      ${t.cards.map((c, i) => { const n = i + 1, known = got.find(x => x.team === r && x.num === n), v = said[n] || ''; return `<div class="saidrow">
+        <b>#${n}</b>
+        <input id="nick-${r}-${n}" data-rteam="${r}" data-rnum="${n}" maxlength="14" autocomplete="off" placeholder="nickname" aria-label="${t.name} #${n} nickname" value="${esc(nick(r, n))}">
+        <select id="said-${r}-${n}" data-steam="${r}" data-snum="${n}" aria-label="${t.name} #${n} said to hold"><option value="">holds&hellip; (not said)</option>${t.deck.map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>holds ${t.kind === 'person' ? '' : 'the '}${esc(nm(k))}</option>`).join('')}</select>
+        <span class="tag ${v && known ? (known.card === v ? 't' : 'l') : ''}">${v && known ? (known.card === v ? 'True' : 'Lie') : ''}</span></div>`; }).join('')}</div>`; }).join('')}
     <div class="row"><button class="primary" data-announced="1">Done</button></div>
   </div>`;
 }
@@ -383,7 +390,7 @@ function stepSolve(){
         <label style="color:${t.color}">${t.kindQ}: the mystery ${t.kind}${own ? ' (your own team: bonus guess)' : ''}<select id="sv-${r}-card"><option value="">Choose</option>${t.deck.map(c => `<option value="${c}">${esc(nm(c))}</option>`).join('')}</select></label>
         <label style="color:${t.color}">Who holds it<select id="sv-${r}-num"><option value="">Choose</option>${t.cards.map((c, i) => `<option value="${i + 1}">${nick(r, i + 1) ? `${esc(nick(r, i + 1))} (#${i + 1})` : `${t.name} #${i + 1}`}</option>`).join('')}</select></label>
       </div>`; }).join('')}
-    ${rivals(ID).some(r => TEAMS[r].cards.some((c, i) => !nick(r, i + 1))) ? '<p class="muted">Some nicknames are missing. Add them in step 3 and they will show here.</p>' : ''}
+    ${rivals(ID).some(r => TEAMS[r].cards.some((c, i) => !nick(r, i + 1))) ? '<p class="muted">Add nicknames in step 3 if you want names here instead of numbers.</p>' : ''}
     ${flash()}
     <div class="row"><button class="primary" ${left <= 0 ? 'disabled' : ''}>Lock in our answer</button><span class="muted">${left > 0 ? `${left} ${left === 1 ? 'try' : 'tries'} left` : 'No tries left. Ask your host.'}</span></div>
   </form>`;
@@ -466,6 +473,11 @@ app.addEventListener('input', e => {
   if (!READY) return;
   if (d.note) { load().notes[d.note] = e.target.value; save(); }
   if (d.rteam) { const s = load(); s.roster = s.roster || {}; (s.roster[d.rteam] = s.roster[d.rteam] || {})[d.rnum] = e.target.value.trim(); save(); }
+});
+app.addEventListener('change', e => {
+  const d = e.target.dataset;
+  if (!READY || d.steam === undefined) return;
+  const s = load(); s.said = s.said || {}; (s.said[d.steam] = s.said[d.steam] || {})[d.snum] = e.target.value; save(); render();
 });
 app.addEventListener('submit', e => {
   e.preventDefault();
