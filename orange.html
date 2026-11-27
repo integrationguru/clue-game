@@ -80,7 +80,7 @@ input.code{font-family:var(--display);font-size:30px;letter-spacing:.3em;text-tr
 .tag{font-weight:800;text-align:center;border-radius:8px;padding:6px 0}
 .tag.t{background:var(--ok);color:#12301a}
 .tag.l{background:var(--bad);color:#3a1010}
-.saidrow{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1.4fr) 58px;gap:8px;align-items:center}
+.saidrow{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1.5fr) 118px 70px;gap:8px;align-items:center}
 .saidrow input,.saidrow select{width:100%;padding:9px 10px}
 .said{font-family:var(--type);background:var(--bg);border-left:5px solid var(--team);border-radius:8px;padding:10px 14px}
 table{border-collapse:collapse;width:100%}
@@ -128,9 +128,8 @@ footer{display:flex;justify-content:flex-end}
   .st .lbl{display:none}
   .st .dot{width:42px;height:42px;font-size:17px}
   .pair{grid-template-columns:1fr}
-  .saidrow{grid-template-columns:30px minmax(0,1fr) 52px}
-  .saidrow input{grid-column:2}
-  .saidrow select{grid-column:2}
+  .saidrow{grid-template-columns:30px minmax(0,1fr) 64px}
+  .saidrow input,.saidrow select{grid-column:2}
   .saidrow .tag{grid-row:1;grid-column:3}
 }
 </style>
@@ -141,7 +140,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "orange";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "pdhRoJ+SHWc+MUyop7ofX3g7j2lI7gjCgj+4WovRpULdMvnrxMJKcEGgX14E9aVSJtVfm9I2HJI9BIqLNaUo1SkytnVJ4hY9t3PVE92Ym367WTHW4/i2m+Jpss9A+kGnYy5+wegvNAFO91qXomojYxESh+K4mOcD7UHHzEoZgaPc2g+z+GDEOKXRITXy/Cvp73b/HzdLfUQd52Yu8rn9gqEzQfN0VQw1";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "X07JbZG89hHmWazHtF5GimZB3Vso2dIYoruGKSjGqoe+OK6CB3UtK3uKtWM8U/noZK8oDg+qz77xy0zQPEOQtISMl9dH517JAcgMLHThyBYR8ywcsICfIifotfbuIa4eFgSQ0DoURDvg4Ko9xsaEs094l/JQeQanx62Fl5KwwDM7TfUuHzhE2agskpkMcGudAP0QL+3MY0xfLFR/eumxxgI+7X9B0vSK";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -315,7 +314,7 @@ function stepCard(){
   </div>`;
 }
 
-function stmtText(st){ const n = load().names[st.num]; return `Our #${st.num}${n ? ' (' + n + ')' : ''} holds the ${nm(st.card)}.`; }
+function stmtText(st){ const n = load().names[st.num]; return `Our #${st.num}${n ? ', ' + n + ',' : ''} holds ${TEAMS[ID].kind === 'person' ? '' : 'the '}${nm(st.card)}.`; }
 function stepMeet(){
   const t = TEAMS[ID];
   return `
@@ -338,13 +337,18 @@ function stepAnnounce(){
   </div>
   <div class="panel">
     <h2>What they said</h2>
-    <p class="muted">For each number, pick the card her team said she holds. Nicknames are optional. Later, your clues will mark each statement True or Lie.</p>
-    ${rivals(ID).map(r => { const t = TEAMS[r], got = unlocked(), said = (s.said || {})[r] || {}; return `<div class="stack"><h3 style="color:${t.color}">${t.name} said&hellip;</h3>
-      ${t.cards.map((c, i) => { const n = i + 1, known = got.find(x => x.team === r && x.num === n), v = said[n] || ''; return `<div class="saidrow">
+    <p class="muted">For each number, pick the card her team said she holds, then mark your guess: True or Lie. Nicknames are optional. As your clues come in, the real answer appears with a &#10003; if you guessed right.</p>
+    ${(() => { let right = 0, checked = 0; const html = rivals(ID).map(r => { const t = TEAMS[r], got = unlocked(), said = (s.said || {})[r] || {}, guess = (s.guess || {})[r] || {}; return `<div class="stack"><h3 style="color:${t.color}">${t.name} said&hellip;</h3>
+      ${t.cards.map((c, i) => { const n = i + 1, v = said[n] || '', g = guess[n] || '';
+        const known = s.solvedAt || got.some(x => x.team === r && x.num === n), truth = known && v ? c === v : null;
+        if (truth !== null && g) { checked++; if ((g === 't') === truth) right++; }
+        return `<div class="saidrow">
         <b>#${n}</b>
         <input id="nick-${r}-${n}" data-rteam="${r}" data-rnum="${n}" maxlength="14" autocomplete="off" placeholder="nickname" aria-label="${t.name} #${n} nickname" value="${esc(nick(r, n))}">
         <select id="said-${r}-${n}" data-steam="${r}" data-snum="${n}" aria-label="${t.name} #${n} said to hold"><option value="">holds&hellip; (not said)</option>${t.deck.map(k => `<option value="${k}" ${v === k ? 'selected' : ''}>holds ${t.kind === 'person' ? '' : 'the '}${esc(nm(k))}</option>`).join('')}</select>
-        <span class="tag ${v && known ? (known.card === v ? 't' : 'l') : ''}">${v && known ? (known.card === v ? 'True' : 'Lie') : ''}</span></div>`; }).join('')}</div>`; }).join('')}
+        <select id="guess-${r}-${n}" data-gteam="${r}" data-gnum="${n}" aria-label="${t.name} #${n}: our guess"><option value="">Our guess</option><option value="t" ${g === 't' ? 'selected' : ''}>True</option><option value="l" ${g === 'l' ? 'selected' : ''}>Lie</option></select>
+        <span class="tag ${truth === null ? '' : truth ? 't' : 'l'}">${truth === null ? '' : (truth ? 'True' : 'Lie') + (g ? ((g === 't') === truth ? ' &#10003;' : ' &#10007;') : '')}</span></div>`; }).join('')}</div>`; }).join('');
+      return html + `<p class="msg">${checked ? `Guesses checked so far: ${right} right out of ${checked}.` : 'No guesses checked yet. Clues will check them.'}</p>`; })()}
     <div class="row"><button class="primary" data-announced="1">Done</button></div>
   </div>`;
 }
@@ -476,8 +480,10 @@ app.addEventListener('input', e => {
 });
 app.addEventListener('change', e => {
   const d = e.target.dataset;
-  if (!READY || d.steam === undefined) return;
-  const s = load(); s.said = s.said || {}; (s.said[d.steam] = s.said[d.steam] || {})[d.snum] = e.target.value; save(); render();
+  if (!READY) return;
+  const s = load();
+  if (d.steam !== undefined) { s.said = s.said || {}; (s.said[d.steam] = s.said[d.steam] || {})[d.snum] = e.target.value; save(); render(); }
+  if (d.gteam !== undefined) { s.guess = s.guess || {}; (s.guess[d.gteam] = s.guess[d.gteam] || {})[d.gnum] = e.target.value; save(); render(); }
 });
 app.addEventListener('submit', e => {
   e.preventDefault();
