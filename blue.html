@@ -145,8 +145,8 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "teal";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "OxLGkr7qegZC12Dey2zlvJxF0H9m3i2HLI2nUHiusdcZAr0Gdq3YvAUtHgei/x3hJwZ+MwDGpT4rjfGRpnAAUSD/pZVCW5N4by8YYND4hPv+NbdsvsMv2pRaR8p3/i5rCK78rxADKFl7oB2rVnzHyZPT+Lb/BQIM+xxzDWEOvj/P2lluWlSwT1neMHrnmp4lL+9lG1IX0ZrlpvhzFtbXfY7E2aTTY9eDX2f+uROD9NYjf8O3z3SjeYtijT1Rw3PEPBE=";       // the deal number, code words and host PIN, encrypted with this page's access code
-let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
+const LOCK = "Lza16C8392CUDPv544PFsl6IEai2WrMv+t4smHi3VEtpYzVVQbgyfZ6t4kjnUttlCb1sEFwDlxMiVGndw4gxEhSuT6F5pot7DlsWPAVdRO384rFdx/HxaNfT08waNYpuFn+QiJKIPUHN87cVGyHLf/PxM96ufCKEpbQHIHJ8/E7IWIbOKMAXBPFxdRKs+s8QzaysHlf2fEwSOr/wA7tFHYr325JLCdO4WxVz9ZvlrJIOrRolOGofGtWFYPtsage0VSk=";       // the deal number, code words and host PIN, encrypted with this page's access code
+let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, CODES = {}, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
 const TEAMS = {
@@ -413,8 +413,8 @@ function hostPage(){
   return `
   <div class="head"><h1>${bash()}</h1><span class="ribbon">Host desk</span></div>
   <div class="panel"><h2>Answers</h2><div class="scroll"><table>
-    <tr><th>Team</th><th>Mystery card</th><th>Held by</th></tr>
-    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${esc(nm(t.mystery))}</td><td>#${t.cards.indexOf(t.mystery) + 1}</td></tr>`; }).join('')}
+    <tr><th>Team</th><th>Page</th><th>Team passcode</th><th>Mystery card</th><th>Held by</th></tr>
+    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${esc((CODES[id] || {}).page || '')}</td><td><b>${esc((CODES[id] || {}).code || '')}</b></td><td>${esc(nm(t.mystery))}</td><td>#${t.cards.indexOf(t.mystery) + 1}</td></tr>`; }).join('')}
   </table></div></div>
   <div class="panel"><h2>Code words to hand out</h2><div class="scroll"><table>
     <tr><th>Team</th><th>Hunt (2 clues)</th><th>Games (1 clue each)</th><th>Story</th></tr>
@@ -453,7 +453,7 @@ async function unlock(code){
 async function tryCode(code, quiet){
   try {
     const sec = await unlock(norm(code));
-    DEAL_NUMBER = sec.deal; HOST_PIN = sec.pin;
+    DEAL_NUMBER = sec.deal; HOST_PIN = sec.pin; CODES = sec.codes || {};
     if (sec.name) { NAME = sec.name; STEPS[9] = NAME + '\u2019s story'; document.title = NAME + '\u2019s 13 Clue Birthday Bash'; }
     for (const id in sec.words) Object.assign(TEAMS[id], sec.words[id]);
     deal(); READY = true; view.flash = null;

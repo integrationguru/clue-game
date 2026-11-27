@@ -145,8 +145,8 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "host";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "3hdq+BiAAkrNmSa4UJjwKPmzv92lb9LFzd+rNojrk2pxP4ZatR92YhucsmnN+drErgXdOI9tciV0ZVExkbBhtpt86JZUn1DxD9ns+nR2ZkzduzyIVSXcFxw/w4ncFPuLIZbsk4ExLyUV/p+vLHT2QrUN25zbeShgDHmNL05Nj5Fyseoj6r3Fvao/ataxkdHCWzatLfMCUb1sPbAuEyUC/amRZYK2fVf9zUd3N97F6Uj6i4PGGQZZMAMkI3UJplBz4EyMmzkRKvqDpk38AA44t6naoshUt/faUPvLW7sdjAaCHVWiHi4Ke+Z4qEfS4+ja5NKnc8phcJxBciyu5/yBtdaEnM3YoeJhn22kuVDjddgaConYH7YyE/YToJRXl1EeW8+ba4XQVXr/rLSth+A19jzsv5mr+3M2WROXCpx1ue2UiTgXIDbq10udYg6gObgzabS03BDbbi1H8G1yFoNi0Pco4BtwtGsqnJmB7aMaZnO7cuJXeN/ESCMxTjGTxTbTNTS/";       // the deal number, code words and host PIN, encrypted with this page's access code
-let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
+const LOCK = "PKIKLBhCox9g01M2cQLOdQ9HyujkTBl59dvaBWM6sT0eOyS9wcnnQF4zeiHAf3ogRnjPxoj9XEUFthb7+T6vmm+2CX8mFrLi5EnhXgImWzmjcAFSXKTuX++6c4yvfYpCfZ7CBbhuW42+CQH+L0lVKrXaGt5Jl4HDq6RvdQ0typoDqpmukjAtnE7m9B1fcmy3TN8gqwE6Rf7CD2uSce8G+5Kua+1/xAgBKBZdva1P/Trg6ut3YPfx1PNkMK2bNTvVueAPvATulLtNch0gqDsDVnybNOpR5jYNOP5STDggLC3wWE7AFOcVHeicINnjzWFaqYtp9q6DKx8cv75j4xG39T1roqxXHXvYEcKwKjyiHQ1fI96ZoEP7H68PffGXmHpLQwMYCxIHMUSL2QmAw7thLAGRT6TJXMcD2JZQeEr1ldkq9qFvoFkAIbS6OP7zhGpgoExBybliI0qE8rX51vNTzYrsDt1NSIHaw7v0Aa6Omsaa9dFg9rALFKwDDb39OWR9NyD2P0gXUqpQ6zhnjlHaJHTXSJHxTCjuW++Yttel/FDGczWLgYYHZQldf+VgrL4M8JelfutIfWnBfDhwtXh3u0hDmGKCDJClcFbUZ9uxyAc/AHh2zGRhzsDxXMyA+aBHuo4fW8nFZ1ifJUiSM2aZLX8U3d5TICrXa8Dc8rAVg7mdn1XpDOBuSVuH6OnXXjA=";       // the deal number, code words and host PIN, encrypted with this page's access code
+let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, CODES = {}, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
 const TEAMS = {
@@ -413,8 +413,8 @@ function hostPage(){
   return `
   <div class="head"><h1>${bash()}</h1><span class="ribbon">Host desk</span></div>
   <div class="panel"><h2>Answers</h2><div class="scroll"><table>
-    <tr><th>Team</th><th>Mystery card</th><th>Held by</th></tr>
-    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${esc(nm(t.mystery))}</td><td>#${t.cards.indexOf(t.mystery) + 1}</td></tr>`; }).join('')}
+    <tr><th>Team</th><th>Page</th><th>Team passcode</th><th>Mystery card</th><th>Held by</th></tr>
+    ${IDS.map(id => { const t = TEAMS[id]; return `<tr>${tm(id)}<td>${esc((CODES[id] || {}).page || '')}</td><td><b>${esc((CODES[id] || {}).code || '')}</b></td><td>${esc(nm(t.mystery))}</td><td>#${t.cards.indexOf(t.mystery) + 1}</td></tr>`; }).join('')}
   </table></div></div>
   <div class="panel"><h2>Code words to hand out</h2><div class="scroll"><table>
     <tr><th>Team</th><th>Hunt (2 clues)</th><th>Games (1 clue each)</th><th>Story</th></tr>
@@ -453,7 +453,7 @@ async function unlock(code){
 async function tryCode(code, quiet){
   try {
     const sec = await unlock(norm(code));
-    DEAL_NUMBER = sec.deal; HOST_PIN = sec.pin;
+    DEAL_NUMBER = sec.deal; HOST_PIN = sec.pin; CODES = sec.codes || {};
     if (sec.name) { NAME = sec.name; STEPS[9] = NAME + '\u2019s story'; document.title = NAME + '\u2019s 13 Clue Birthday Bash'; }
     for (const id in sec.words) Object.assign(TEAMS[id], sec.words[id]);
     deal(); READY = true; view.flash = null;
