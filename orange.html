@@ -80,6 +80,8 @@ input.code{font-family:var(--display);font-size:30px;letter-spacing:.3em;text-tr
 .tag{font-weight:800;text-align:center;border-radius:8px;padding:6px 0}
 .tag.t{background:var(--ok);color:#12301a}
 .tag.l{background:var(--bad);color:#3a1010}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.roster input{width:100%;padding:8px 10px}
 .said{font-family:var(--type);background:var(--bg);border-left:5px solid var(--team);border-radius:8px;padding:10px 14px}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -135,7 +137,7 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "orange";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "0qLdYVU9V3rsIJkcuE+518dsj7wSPkpEtrVsDlnZ1h28ztrIUpPj7ux77PXqSIAOC8cj/TsEmlFSfg6WBTL2t/MB+8eMQeEcIGEUarTq4OZYLOvTSyFADJGND02FfawU4KsIu7Cio/TmfKVjWvLF15IGec0qtRV7n+WI5/rzezA87Z1O80h3nGskQSrezTnetdTfum0IJOHN5uTAFITi4Ols/+FKuCDT";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "Y0rjACIKblEOV3y5Rg1o/EiHDinDHLUyQIJr1v/lKNBpeA9iNb/7IQmZMFu5mYU/lpKwZ9Js8ESuIk4OlY1qZxcUhz9YkbxisW+9255BF7+Zw3azQCZhASjCuoLS1bELX2eEOUhFhBrlThJdoz0DFj2aR9ik6UL81YqA646l7sobRzoce8NMt0PRCkrd3Z9trYp9sgZgShSML8XLPabKb8U3EAuiHgwH";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
@@ -206,7 +208,7 @@ function codeValue(id, word){
   if (t.story && word === t.story) return t.clues.length - 2 - t.games.length;
   return 0;
 }
-const clueText = c => `${TEAMS[c.team].name} #${c.num} holds the ${nm(c.card)}. Not the mystery ${TEAMS[c.team].kind}.`;
+const clueText = c => `${who(c.team, c.num)} holds the ${nm(c.card)}. Not the mystery ${TEAMS[c.team].kind}.`;
 
 /* ---------- saved state (this device only) ---------- */
 const ID = IDS.includes(SITE) ? SITE : null;
@@ -221,6 +223,13 @@ function save(){ try { localStorage.setItem('bash13-' + ID, JSON.stringify(S)); 
 function peek(id){ try { return JSON.parse(localStorage.getItem('bash13-' + id)); } catch (e) { return null; } }
 function wipe(){ S = null; try { localStorage.removeItem('bash13-' + ID); } catch (e) {} }
 
+function nick(team, num){
+  const s = load();
+  if (team === ID) return s.names[num] || '';
+  const p = peek(team);
+  return ((s.roster || {})[team] || {})[num] || (p && p.names && p.names[num]) || '';
+}
+const who = (team, num) => { const n = nick(team, num); return n ? `${n} (${TEAMS[team].name} #${num})` : `${TEAMS[team].name} #${num}`; };
 function unlocked(){ return TEAMS[ID].clues.slice(0, load().words.reduce((a, w) => a + codeValue(ID, w), 0)); }
 function isDone(n){
   const s = load(), t = TEAMS[ID];
@@ -325,8 +334,10 @@ function stepAnnounce(){
   </div>
   <div class="panel">
     <h2>What they said</h2>
-    <p class="muted">Jot down the other teams' statements. Your clues will show which were lies.</p>
-    ${rivals(ID).map(r => `<label class="field" style="color:${TEAMS[r].color}">${TEAMS[r].name}<textarea id="note-${r}" data-note="${r}">${esc(s.notes[r] || '')}</textarea></label>`).join('')}
+    <p class="muted">Write each detective's nickname next to her number, and jot down what her team said. Your clues will show which were lies.</p>
+    ${rivals(ID).map(r => `<div class="stack"><h3 style="color:${TEAMS[r].color}">${TEAMS[r].name}</h3>
+      <div class="roster">${TEAMS[r].cards.map((c, i) => `<label class="field">#${i + 1}<input id="nick-${r}-${i + 1}" data-rteam="${r}" data-rnum="${i + 1}" maxlength="14" autocomplete="off" placeholder="nickname" value="${esc(nick(r, i + 1))}"></label>`).join('')}</div>
+      <textarea id="note-${r}" data-note="${r}" aria-label="${TEAMS[r].name} statements" placeholder="What they said">${esc(s.notes[r] || '')}</textarea></div>`).join('')}
     <div class="row"><button class="primary" data-announced="1">Done</button></div>
   </div>`;
 }
@@ -355,7 +366,7 @@ function board(r, got){
   return `<div class="panel"><h3 style="color:${t.color}">${t.name}: which ${t.kind}?</h3>
     <div class="tiles">${t.deck.map(c => `<div class="tile ${outC.includes(c) ? 'out' : (lastC ? 'last' : '')}">${art(c)}${esc(nm(c))}</div>`).join('')}</div>
     <h3 style="color:${t.color}">Who holds it?</h3>
-    <div class="chips">${t.cards.map((c, i) => `<span class="chip ${outN.includes(i + 1) ? 'out' : (lastN ? 'last' : '')}">#${i + 1}</span>`).join('')}</div></div>`;
+    <div class="chips">${t.cards.map((c, i) => `<span class="chip ${outN.includes(i + 1) ? 'out' : (lastN ? 'last' : '')}">${nick(r, i + 1) ? esc(nick(r, i + 1)) : '#' + (i + 1)}</span>`).join('')}</div></div>`;
 }
 
 function stepSolve(){
@@ -370,8 +381,9 @@ function stepSolve(){
     ${ORDER.map(r => { const t = TEAMS[r], own = r === ID; return `
       <div class="pair">
         <label style="color:${t.color}">${t.kindQ}: the mystery ${t.kind}${own ? ' (your own team: bonus guess)' : ''}<select id="sv-${r}-card"><option value="">Choose</option>${t.deck.map(c => `<option value="${c}">${esc(nm(c))}</option>`).join('')}</select></label>
-        <label style="color:${t.color}">Who holds it<select id="sv-${r}-num"><option value="">Choose</option>${t.cards.map((c, i) => `<option value="${i + 1}">${t.name} #${i + 1}${own && s.names[i + 1] ? ' ' + esc(s.names[i + 1]) : ''}</option>`).join('')}</select></label>
+        <label style="color:${t.color}">Who holds it<select id="sv-${r}-num"><option value="">Choose</option>${t.cards.map((c, i) => `<option value="${i + 1}">${nick(r, i + 1) ? `${esc(nick(r, i + 1))} (#${i + 1})` : `${t.name} #${i + 1}`}</option>`).join('')}</select></label>
       </div>`; }).join('')}
+    ${rivals(ID).some(r => TEAMS[r].cards.some((c, i) => !nick(r, i + 1))) ? '<p class="muted">Some nicknames are missing. Add them in step 3 and they will show here.</p>' : ''}
     ${flash()}
     <div class="row"><button class="primary" ${left <= 0 ? 'disabled' : ''}>Lock in our answer</button><span class="muted">${left > 0 ? `${left} ${left === 1 ? 'try' : 'tries'} left` : 'No tries left. Ask your host.'}</span></div>
   </form>`;
@@ -453,6 +465,7 @@ app.addEventListener('input', e => {
   const d = e.target.dataset;
   if (!READY) return;
   if (d.note) { load().notes[d.note] = e.target.value; save(); }
+  if (d.rteam) { const s = load(); s.roster = s.roster || {}; (s.roster[d.rteam] = s.roster[d.rteam] || {})[d.rnum] = e.target.value.trim(); save(); }
 });
 app.addEventListener('submit', e => {
   e.preventDefault();
@@ -480,7 +493,7 @@ app.addEventListener('submit', e => {
       // file the word under the step it belongs to: hunt = 4, story = 9, games fill 5 to 8
       const n = w === t.hunt ? 4 : w === t.story ? 9 : 5 + t.games.indexOf(w);
       s.words.push(w); s.stepWord[n] = w; save(); view.flash = null; view.step = n;
-      reveal(unlocked().slice(before).map((c, i) => ({ eyebrow:`Clue ${before + i + 1} of ${t.clues.length}`, card:c.card, no:true, big:nm(c.card), text:`${TEAMS[c.team].name} #${c.num} holds it. Not the mystery ${TEAMS[c.team].kind}.`, tone:TEAMS[c.team].color })), () => { view.step = nextAfter(n); render(); });
+      reveal(unlocked().slice(before).map((c, i) => ({ eyebrow:`Clue ${before + i + 1} of ${t.clues.length}`, card:c.card, no:true, big:nm(c.card), text:`${who(c.team, c.num)} holds it. Not the mystery ${TEAMS[c.team].kind}.`, tone:TEAMS[c.team].color })), () => { view.step = nextAfter(n); render(); });
     }
     else if (IDS.some(o => o !== ID && codeValue(o, w))) view.flash = { k:'bad', t:`${w} is not your team's word.` };
     else view.flash = { k:'bad', t:`${w} is not a code word. Check the spelling.` };
