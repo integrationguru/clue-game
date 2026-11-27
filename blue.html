@@ -7,7 +7,7 @@
   color-scheme:dark;
   --bg:#1b1530; --panel:#271f45; --panel2:#33295a; --line:#4a3f78;
   --ink:#f6f1ff; --muted:#b3a9d6; --gold:#ffd166; --ok:#7ae582; --bad:#ff7b7b;
-  --teal:#2ec4b6; --red:#ff4d6d; --orange:#ff9f1c; --team:var(--gold); --on-team:#1b1530;
+  --teal:#4da3ff; --red:#ff4d6d; --orange:#ff9f1c; --team:var(--gold); --on-team:#1b1530;
   --cloud:#ffffff; --cloud2:#e6defa; --cloud3:#cfc3ee;
   --display:"Bowlby One","Arial Black",Impact,sans-serif;
   --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -137,12 +137,12 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "teal";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "9hERnpdK+3C4yOm9rTXJrYfHlY97vkuxni6eEr3fNB1tF149ZZYZIidEbC27S1McxbeZSEiTpHeL+K8mnDewkK1+DbaSC/ln99JwjLppoPpmmftrdgDb9xuE89CCx1ogz3yeRfrQlf7KmO7mVxoCG4ClUhifd49e54XDBb5WZaiaRR5Zp1Ou26UL9bxoSkhx4L4corJwJXB5kHsak1t5+Hl36/CpmQ==";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "GO//gIyJzTVHkI4wOI4qRzwo2h7D5FHi1mC/x3UioHFchFFjwc7HuEdXnuUne3p7dk8dE5BO1YOsMCtZCIIiSjgq5z39JVDahjxT/agsnKwH2h1Lxu/r/bSeBlGTFtXTel0QwdlXfta+oLqdnwEOoHXuh5MwsaDJ3D9TK7TH0gp11Nsojxv+edn/70gsQmxGmItpZ25c1ylhymqqczP/vB1n7xDADw==";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
 const TEAMS = {
-  teal:   { name:'Team Teal',   color:'var(--teal)',   kind:'room',   plural:'Rooms',  kindQ:'WHERE', deck:['R1','R2','R3','R4','R5'] },
+  teal:   { name:'Team Blue',   color:'var(--teal)',   kind:'room',   plural:'Rooms',  kindQ:'WHERE', deck:['R1','R2','R3','R4','R5'] },
   red:    { name:'Team Red',    color:'var(--red)',    kind:'person', plural:'People', kindQ:'WHO',   deck:['P1','P2','P3','P4','P5'] },
   orange: { name:'Team Orange', color:'var(--orange)', kind:'thing',  plural:'Things', kindQ:'WHAT',  deck:['T1','T2','T3','T4','T5','T6'] },
 };

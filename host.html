@@ -7,7 +7,7 @@
   color-scheme:dark;
   --bg:#1b1530; --panel:#271f45; --panel2:#33295a; --line:#4a3f78;
   --ink:#f6f1ff; --muted:#b3a9d6; --gold:#ffd166; --ok:#7ae582; --bad:#ff7b7b;
-  --teal:#2ec4b6; --red:#ff4d6d; --orange:#ff9f1c; --team:var(--gold); --on-team:#1b1530;
+  --teal:#4da3ff; --red:#ff4d6d; --orange:#ff9f1c; --team:var(--gold); --on-team:#1b1530;
   --cloud:#ffffff; --cloud2:#e6defa; --cloud3:#cfc3ee;
   --display:"Bowlby One","Arial Black",Impact,sans-serif;
   --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -137,12 +137,12 @@ footer{display:flex;justify-content:flex-end}
 <script>
 /* ===================== GAME SETUP — edit here ===================== */
 const SITE = "host";        // 'teal', 'red', 'orange' or 'host': each published file is locked to one of these
-const LOCK = "KYNRJ4psQ6fst15+DmTe398017NItlye9s/W9tkCd9kOADuH+U6L68bwXwv+CbXBbPh7p19nHJhH65KQO8R2xu9PKluPRAyiuDL/ffRbgK1eY/zO8sV2TfNlCQhpqtiQpPedyJ7eZrmJIECHipCcQkjBDYGA+95P41EzF/BjFv4+rEJY6dgpuFJANl5GP5Ny3xniZEcz+1dQ52/dhRM1ztJj9k6QeezCmIngPZN4pzzrbWZFYHvMmO/6DPuvTDkyXSrbCilECW92te+gZjAaDbuVeHeDYlLdbyMDbKV/gS/Qby+WyG2ynMUyV1hs1aoxnFgMpBfgw8EdGLVLRs5Z66bjZmbwpVqiekxpXddvXUZS5tK9C2ElfRqsAom+an/vVCjazEtjRhTm786FguUxXXV9+A==";       // the deal number, code words and host PIN, encrypted with this page's access code
+const LOCK = "GTKRXfwlVP0wz/+hFj4z15148LDe76eeAB9Wz+A4rAVgaWIO2ZdgRubcEc7Xe+pp+Q/uuLjn7pLg/z76VQHl1ceb8cpNDYlzq1iYfcCPcKhGJ9jr77Py/7U0Gtsm/rDRQEKv4UnLZ7dRVAXImc0Il8Qy/jh6WFz3PnPOi0o1tl5hNtCeFdhf2/TEZnGeTmDcVgtr0WjbO2MeUipR6R6JMHMkUgldyLGg1sTxws6+Yz3ADt7AV88HYytCpfL3yk6K1qgv9gRpPt2WS+0EkGaHqmU5j4doQoP2s44NTdzPIf/CtcW7f1vAgZpx3gh3vRL06OrAc+OKrOCIxMjNjROF9dDArUZOpdEHdvVBURHtEfFjx2fVkKzBqDh+phuMOaOoX4nTFDqWttRo5jIgNmZqusJntw==";       // the deal number, code words and host PIN, encrypted with this page's access code
 let DEAL_NUMBER = 0, HOST_PIN = '', READY = false, NAME = '';   // NAME (the birthday girl) arrives only after the code is entered
 const bash = () => NAME ? `${esc(NAME)}&rsquo;s 13 Clue Birthday Bash` : 'The 13 Clue Birthday Bash';
 const MAX_TRIES = 3;
 const TEAMS = {
-  teal:   { name:'Team Teal',   color:'var(--teal)',   kind:'room',   plural:'Rooms',  kindQ:'WHERE', deck:['R1','R2','R3','R4','R5'] },
+  teal:   { name:'Team Blue',   color:'var(--teal)',   kind:'room',   plural:'Rooms',  kindQ:'WHERE', deck:['R1','R2','R3','R4','R5'] },
   red:    { name:'Team Red',    color:'var(--red)',    kind:'person', plural:'People', kindQ:'WHO',   deck:['P1','P2','P3','P4','P5'] },
   orange: { name:'Team Orange', color:'var(--orange)', kind:'thing',  plural:'Things', kindQ:'WHAT',  deck:['T1','T2','T3','T4','T5','T6'] },
 };
